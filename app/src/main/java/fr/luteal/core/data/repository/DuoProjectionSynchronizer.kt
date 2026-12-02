@@ -26,6 +26,8 @@ import fr.luteal.core.network.crypto.DuoKeyStore
 import fr.luteal.core.network.crypto.DuoProjectionDecodeResult
 import fr.luteal.core.network.crypto.DuoProjectionDecoder
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
@@ -50,6 +52,11 @@ class DuoProjectionSynchronizer @Inject constructor(
     private val partnerPillAlertNotifier: DuoPartnerPillAlertNotifier,
     private val clock: Clock
 ) {
+    // Publishes run one at a time: each composes from the records as they are
+    // when it starts, so letting an older one land after a newer one would
+    // hand the partner stale data.
+    private val publishLock = Mutex()
+
     fun composeLocalPillStatus(
         today: LocalDate = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate(),
         prefs: fr.luteal.core.data.datastore.UserPreferences
@@ -179,7 +186,7 @@ class DuoProjectionSynchronizer @Inject constructor(
      * Publishes the tracker's projection if online sync and an active tracker
      * link exist. Safe to call after any local pill/observation mutation.
      */
-    suspend fun publishIfTrackerPaired() {
+    suspend fun publishIfTrackerPaired(): Unit = publishLock.withLock {
         val prefs = userPreferencesDataStore.userPreferencesFlow.first()
         if (prefs.syncMode != SyncMode.ONLINE_CLOUD.name) return
         if (!duoRepository.hasAccount()) return

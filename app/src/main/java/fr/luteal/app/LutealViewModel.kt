@@ -161,6 +161,7 @@ class LutealViewModel @Inject constructor(
                 notificationScheduler.reconcileAllSchedules()
             }.onSuccess {
                 operationState.update { it.copy(entrySaveState = EntrySaveState.SUCCESS) }
+                publishToDuo()
             }.onFailure {
                 operationState.update { it.copy(entrySaveState = EntrySaveState.FAILED) }
             }
@@ -178,8 +179,9 @@ class LutealViewModel @Inject constructor(
     fun setPillTakenOnDate(date: LocalDate, taken: Boolean) {
         viewModelScope.launch {
             userRepository.setPillTakenOnDate(date.toString(), taken)
+            // Publish before anything else so the partner sees it right away.
+            publishToDuo()
             notificationScheduler.reconcileAllSchedules()
-            duoProjectionSynchronizer.publishIfTrackerPaired()
         }
     }
 
@@ -206,12 +208,14 @@ class LutealViewModel @Inject constructor(
         viewModelScope.launch {
             cycleRepository.updateCycleExclusion(cycleId, isExcluded, reason)
             notificationScheduler.reconcileAllSchedules()
+            publishToDuo()
         }
     }
 
     fun updateDuoSharing(field: DuoSharingField, enabled: Boolean) {
         viewModelScope.launch {
             runCatching { userRepository.updateDuoSharing(field, enabled) }
+                .onSuccess { publishToDuo() }
                 .onFailure { operationState.update { state -> state.copy(failed = true) } }
         }
     }
@@ -232,6 +236,7 @@ class LutealViewModel @Inject constructor(
             runCatching {
                 cycleRepository.addBackfilledCycle(startDate)
                 notificationScheduler.reconcileAllSchedules()
+                publishToDuo()
             }.onFailure {
                 operationState.update { it.copy(failed = true) }
             }
@@ -244,6 +249,7 @@ class LutealViewModel @Inject constructor(
             runCatching {
                 cycleRepository.editCycleStartDate(cycleId, newStartDate)
                 notificationScheduler.reconcileAllSchedules()
+                publishToDuo()
             }.onFailure {
                 operationState.update { it.copy(failed = true) }
             }
@@ -256,10 +262,21 @@ class LutealViewModel @Inject constructor(
             runCatching {
                 cycleRepository.deleteCycleAndReconcile(cycleId)
                 notificationScheduler.reconcileAllSchedules()
+                publishToDuo()
             }.onFailure {
                 operationState.update { it.copy(failed = true) }
             }
         }
+    }
+
+    /**
+     * Duo tracker: pushes the updated projection to the server right after a
+     * local change, so the partner receives it without waiting for a sync.
+     * Runs on its own so a slow network never holds up the save; does nothing
+     * without an online account and an active tracker link.
+     */
+    private fun publishToDuo() {
+        viewModelScope.launch { duoProjectionSynchronizer.publishIfTrackerPaired() }
     }
 
     fun clearOperationError() {
@@ -279,7 +296,6 @@ class LutealViewModel @Inject constructor(
         if (missing.isEmpty()) return
         missing.forEach { cycleRepository.addBackfilledCycle(it) }
         notificationScheduler.reconcileAllSchedules()
-        duoProjectionSynchronizer.publishIfTrackerPaired()
     }
 
     private suspend fun updateCycleForEntry(entry: DailyEntry, startsNewCycle: Boolean) {

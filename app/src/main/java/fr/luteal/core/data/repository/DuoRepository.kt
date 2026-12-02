@@ -88,6 +88,12 @@ class DuoRepository @Inject constructor(
         client.ackSupportRequest(token, requestId)
     }
 
+    /** Base URL and device token for the live event stream, or null without an account. */
+    suspend fun streamEndpoint(): Pair<String, String>? = withContext(Dispatchers.IO) {
+        val creds = credentialStore.load() ?: return@withContext null
+        cursorStore.getBaseUrl() to creds.deviceToken
+    }
+
     /**
      * Keystore-backed credential load (AES-GCM decrypts) must not run on the
      * caller's dispatcher; UI callers sit on Main.

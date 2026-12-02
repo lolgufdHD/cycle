@@ -60,7 +60,8 @@ class DuoViewModel @Inject constructor(
     private val projectionSynchronizer: DuoProjectionSynchronizer,
     private val notificationScheduler: NotificationScheduler,
     private val widgetCacheWriter: DuoCycleProjectionCacheWriter,
-    private val widgetCacheRepository: DuoWidgetCacheRepository
+    private val widgetCacheRepository: DuoWidgetCacheRepository,
+    liveUpdates: fr.luteal.app.sync.DuoLiveUpdates
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DuoUiState())
@@ -72,6 +73,19 @@ class DuoViewModel @Inject constructor(
     private var grantsConfirmed = false
     private var lastRefreshAttempt: Instant = Instant.EPOCH
     val uiState: StateFlow<DuoUiState> = _uiState.asStateFlow()
+
+    init {
+        // Partner: views fetched in the background by DuoLiveUpdates are
+        // already stored; only the screen state needs to follow. This is a
+        // subscription, not a load, so it cannot latch a stale phase.
+        viewModelScope.launch {
+            liveUpdates.updates.collect { view ->
+                if (_uiState.value.phase != DuoPhase.TrackerActive) {
+                    applyDuoView(view, persist = false)
+                }
+            }
+        }
+    }
 
     // Deliberately no init { refresh() }. The tab scaffold is a `when`, not a
     // NavHost, so hiltViewModel() scopes this to the Activity and it outlives
@@ -201,7 +215,7 @@ class DuoViewModel @Inject constructor(
      * choices) is kept as the fallback when the server does not expose the
      * field, and the cache is updated from the server otherwise.
      */
-    private suspend fun applyDuoView(view: DuoView) {
+    private suspend fun applyDuoView(view: DuoView, persist: Boolean = true) {
         val isTracker =
             view.role == fr.luteal.core.network.contract.models.DuoRole.TRACKER
         val serverGrants = view.grants
@@ -230,9 +244,11 @@ class DuoViewModel @Inject constructor(
             }
         }
         val decodedProjection = projectionDecoder.decode(view)
-        widgetCacheWriter.save(view)
-        if (!isTracker) {
-            projectionSynchronizer.onPartnerViewReceived(view, decodedProjection)
+        if (persist) {
+            widgetCacheWriter.save(view)
+            if (!isTracker) {
+                projectionSynchronizer.onPartnerViewReceived(view, decodedProjection)
+            }
         }
         val projection = (decodedProjection as? DuoProjectionDecodeResult.Available)?.projection
         val refreshedAt = widgetCacheRepository.getLatest()?.refreshedAt ?: Instant.now()

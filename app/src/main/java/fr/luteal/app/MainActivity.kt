@@ -41,6 +41,9 @@ class MainActivity : FragmentActivity() {
     @Inject
     lateinit var userPreferencesDataStore: UserPreferencesDataStore
 
+    @Inject
+    lateinit var duoLiveUpdates: fr.luteal.app.sync.DuoLiveUpdates
+
     private var widgetDestination by mutableStateOf<String?>(null)
     private var bufferedImportJson by mutableStateOf<String?>(null)
 
@@ -109,6 +112,17 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Duo partner: keep the shared view live while the app is visible.
+        duoLiveUpdates.start()
+    }
+
+    override fun onStop() {
+        duoLiveUpdates.stop()
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {
