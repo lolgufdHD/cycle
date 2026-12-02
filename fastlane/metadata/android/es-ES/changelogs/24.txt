@@ -1,0 +1,2 @@
+- Anillo del ciclo con la píldora: indica cuándo es probable el sangrado en lugar de «Probablemente: píldoras activas».
+- Ajustes: más espacio alrededor de los separadores en Apariencia.

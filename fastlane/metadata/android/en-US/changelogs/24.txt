@@ -1,0 +1,2 @@
+- Cycle ring with the pill: shows when the bleed is likely instead of "Probably: Active pills".
+- Settings: more space around the dividers under Appearance.
