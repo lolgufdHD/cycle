@@ -240,7 +240,8 @@ class SettingsViewModel @Inject constructor(
             notificationCustomTitle = preferences.notificationCustomTitle,
             notificationCustomBody = preferences.notificationCustomBody,
             temperatureUnit = preferences.temperatureUnit,
-            startDestination = preferences.startDestination
+            startDestination = preferences.startDestination,
+            isPartnerRole = preferences.isPartnerRole
         )
     }.stateIn(
         scope = viewModelScope,
@@ -271,6 +272,12 @@ class SettingsViewModel @Inject constructor(
     fun setTemperatureUnit(unit: String) {
         viewModelScope.launch {
             userPreferencesDataStore.setTemperatureUnit(unit)
+        }
+    }
+
+    fun setUserRole(role: fr.luteal.core.model.UserRole) {
+        viewModelScope.launch {
+            userRepository.updateUserRole(role)
         }
     }
 
@@ -1009,7 +1016,8 @@ data class SettingsSyncUiState(
     val notificationCustomTitle: String = "",
     val notificationCustomBody: String = "",
     val temperatureUnit: String = "CELSIUS",
-    val startDestination: String = "TODAY"
+    val startDestination: String = "TODAY",
+    val isPartnerRole: Boolean = false
 )
 
 /** Text drafts held together so [combine] stays within its five-flow limit. */

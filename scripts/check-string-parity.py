@@ -34,7 +34,8 @@ def parse_resources(path: Path) -> tuple[set[str], dict[str, list[str]]]:
     return names, signatures
 
 
-TRANSLATED_LOCALES = ("fr", "es")
+# The app currently ships in English only; add a locale here with its values-<locale>/ folder.
+TRANSLATED_LOCALES: tuple[str, ...] = ()
 
 
 def check_locale(en_names: set[str], en_sigs: dict[str, list[str]], locale: str, path: Path) -> int:
@@ -86,8 +87,11 @@ def main() -> int:
         errors += check_locale(en_names, en_sigs, locale, res / f"values-{locale}" / "strings.xml")
 
     if errors == 0:
-        locales = ", ".join(f"values-{locale}/" for locale in TRANSLATED_LOCALES)
-        print(f"OK: {len(en_names)} string resources in full parity across values/ and {locales}.")
+        if TRANSLATED_LOCALES:
+            locales = ", ".join(f"values-{locale}/" for locale in TRANSLATED_LOCALES)
+            print(f"OK: {len(en_names)} string resources in full parity across values/ and {locales}.")
+        else:
+            print(f"OK: {len(en_names)} string resources in values/ (no translations shipped).")
         return 0
 
     return 1

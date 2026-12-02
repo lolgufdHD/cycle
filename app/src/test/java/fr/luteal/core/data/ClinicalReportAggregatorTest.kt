@@ -94,7 +94,7 @@ class ClinicalReportAggregatorTest {
         val config = ClinicalReportConfig(
             preset = ReportDateRangePreset.ALL_CYCLES,
             includeNotes = true,
-            language = ReportLanguage.FRENCH,
+            language = ReportLanguage.ENGLISH,
             format = ReportFormat.HTML
         )
 
@@ -128,19 +128,7 @@ class ClinicalReportAggregatorTest {
         assertEquals(2, data.notes.size)
 
         // HTML rendering
-        val html = HtmlReportBuilder.buildHtml(data)
-        assertTrue(html.contains("<html lang=\"fr\">"))
-        assertTrue(html.contains("Période d'observation\u00A0:"))
-        assertTrue(html.contains("Synthèse des cycles"))
-        assertTrue(html.contains("28.0 j"))
-        assertTrue(html.contains("Crampes utérines"))
-        assertTrue(html.contains("Heavy pain"))
-
-        val englishData = aggregator.aggregate(
-            config.copy(language = ReportLanguage.ENGLISH),
-            now = LocalDate.of(2026, 8, 15)
-        )
-        val englishHtml = HtmlReportBuilder.buildHtml(englishData)
+        val englishHtml = HtmlReportBuilder.buildHtml(data)
         assertTrue(englishHtml.contains("<html lang=\"en\">"))
         assertTrue(englishHtml.contains("Observation period:"))
         assertTrue(englishHtml.contains("1. Cycle Overview"))
@@ -188,17 +176,6 @@ class ClinicalReportAggregatorTest {
             )
         )
 
-        val frHtml = HtmlReportBuilder.buildHtml(
-            aggregator.aggregate(
-                ClinicalReportConfig(preset = ReportDateRangePreset.ALL_CYCLES, language = ReportLanguage.FRENCH),
-                now = LocalDate.of(2026, 7, 1)
-            )
-        )
-        assertTrue(frHtml.contains("<td>Exclu (ILLNESS)</td>"))
-        assertTrue(frHtml.contains("<td>Exclu</td>"))
-        assertTrue(frHtml.contains("Custom &lt;script&gt;"))
-        assertFalse(frHtml.contains("<script>"))
-
         val enHtml = HtmlReportBuilder.buildHtml(
             aggregator.aggregate(
                 ClinicalReportConfig(preset = ReportDateRangePreset.ALL_CYCLES, language = ReportLanguage.ENGLISH),
@@ -207,6 +184,8 @@ class ClinicalReportAggregatorTest {
         )
         assertTrue(enHtml.contains("<td>Excluded (ILLNESS)</td>"))
         assertTrue(enHtml.contains("<td>Excluded</td>"))
+        assertTrue(enHtml.contains("Custom &lt;script&gt;"))
+        assertFalse(enHtml.contains("<script>"))
     }
 
     @Test
@@ -504,7 +483,7 @@ class ClinicalReportAggregatorTest {
             )
         )
         val data = pillAggregator.aggregate(
-            ClinicalReportConfig(preset = ReportDateRangePreset.ALL_CYCLES, language = ReportLanguage.FRENCH),
+            ClinicalReportConfig(preset = ReportDateRangePreset.ALL_CYCLES, language = ReportLanguage.ENGLISH),
             now = LocalDate.of(2026, 3, 10)
         )
 
@@ -516,11 +495,11 @@ class ClinicalReportAggregatorTest {
         assertEquals(1, cramps.nonMenstrualOccurrences)
         assertNotNull(data.pillRegimenSummary)
 
-        val frHtml = HtmlReportBuilder.buildHtml(data)
-        assertTrue(frHtml.contains("Variation (Max - Min)"))
-        assertTrue(frHtml.contains("7 j"))
-        assertTrue(frHtml.contains("Contraception hormonale"))
-        assertTrue(frHtml.contains("21j actifs / 7j pause"))
-        assertFalse(frHtml.contains("Hors règles / Lutéale"))
+        val enHtml = HtmlReportBuilder.buildHtml(data)
+        assertTrue(enHtml.contains("Variation (Max - Min)"))
+        assertTrue(enHtml.contains("7 d"))
+        assertTrue(enHtml.contains("Hormonal contraception"))
+        assertTrue(enHtml.contains("21d active / 7d pause"))
+        assertFalse(enHtml.contains("Outside menses / Luteal"))
     }
 }

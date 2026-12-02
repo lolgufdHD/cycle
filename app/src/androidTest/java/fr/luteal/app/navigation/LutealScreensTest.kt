@@ -23,6 +23,7 @@ import fr.luteal.core.model.CycleEstimateCalculator
 import fr.luteal.core.model.CycleEstimateResult
 import fr.luteal.core.model.DailyEntry
 import fr.luteal.core.model.DuoSharingPreferences
+import fr.luteal.core.model.UserRole
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -184,51 +185,26 @@ class LutealScreensTest {
     }
 
     @Test
-    fun emptyJournalUsesTeachingEmptyStateInsteadOfEmptyDayRows() {
+    fun partnerJournalWithoutShareOffersDuoInsteadOfOwnCalendar() {
         val today = LocalDate.parse("2026-07-20")
-
-        composeRule.setContent {
-            LutealTheme(darkTheme = false) {
-                JournalScreen(
-                    state = LutealUiState(today = today),
-                    onSelectDate = {},
-                    initialViewMode = JournalViewMode.TIMELINE
-                )
-            }
-        }
-
-        composeRule.onNodeWithText(string(R.string.journal_empty_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.journal_no_observation)).assertDoesNotExist()
-    }
-
-    @Test
-    fun journalShowsOnlyRecordedHistoryAndOpensSelectedDate() {
-        val today = LocalDate.parse("2026-07-20")
-        val recordedDate = today.minusDays(3)
-        var selectedDate: LocalDate? = null
+        var openedDuo = false
 
         composeRule.setContent {
             LutealTheme(darkTheme = false) {
                 JournalScreen(
                     state = LutealUiState(
                         today = today,
-                        entries = listOf(
-                            DailyEntry(date = today.minusDays(1)),
-                            DailyEntry(date = recordedDate, painLevel = 3)
-                        )
+                        preferences = UserPreferences(userRole = UserRole.PARTNER_VIEWER.name)
                     ),
-                    onSelectDate = { selectedDate = it },
-                    initialViewMode = JournalViewMode.TIMELINE
+                    onSelectDate = {},
+                    onOpenDuo = { openedDuo = true }
                 )
             }
         }
 
-        // Journal levels are drawn as filled segments; the label and value
-        // travel together in the accessible name.
-        composeRule.onNodeWithContentDescription(
-            string(R.string.level_a11y, string(R.string.level_label_pain), 3)
-        ).performClick()
-        assertEquals(recordedDate, selectedDate)
+        composeRule.onNodeWithText(string(R.string.journal_partner_empty_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.journal_partner_empty_action)).performClick()
+        assertTrue(openedDuo)
     }
 
     @Test
@@ -245,8 +221,7 @@ class LutealScreensTest {
                             DailyEntry(date = today, painLevel = 2)
                         )
                     ),
-                    onSelectDate = { openedDate = it },
-                    initialViewMode = JournalViewMode.CALENDAR
+                    onSelectDate = { openedDate = it }
                 )
             }
         }
@@ -293,6 +268,23 @@ class LutealScreensTest {
         composeRule.onNodeWithText(string(R.string.nav_duo)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.nav_settings)).assertIsDisplayed()
     }
+    @Test
+    fun bottomNavigationHidesTodayForDuoPartner() {
+        composeRule.setContent {
+            LutealTheme(darkTheme = false) {
+                LutealBottomNavigationBar(
+                    destinations = LutealDestination.visibleFor(isPartnerRole = true),
+                    selectedDestination = LutealDestination.DUO,
+                    onSelectDestination = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(string(R.string.nav_today)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(string(R.string.nav_journal)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.nav_duo)).assertIsDisplayed()
+    }
+
     // DuoScreen now uses hiltViewModel() internally and requires a Hilt
     // integration test setup; the former local-state toggle test is removed.
 }

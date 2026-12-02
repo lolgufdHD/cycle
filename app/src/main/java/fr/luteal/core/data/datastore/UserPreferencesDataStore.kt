@@ -79,6 +79,10 @@ data class UserPreferences(
     /** Partner side: last received [fr.luteal.core.model.SharedHistory], as JSON. */
     val duoPartnerSharedHistoryJson: String? = null
 ) {
+    /** The user follows a Duo partner rather than tracking their own cycle. */
+    val isPartnerRole: Boolean
+        get() = userRole == fr.luteal.core.model.UserRole.PARTNER_VIEWER.name
+
     /** Contexts the user declared during onboarding. */
     val declaredContexts: Set<TrackingContext>
         get() = buildSet {

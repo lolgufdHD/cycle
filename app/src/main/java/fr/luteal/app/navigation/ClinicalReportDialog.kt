@@ -38,7 +38,7 @@ fun ClinicalReportDialog(
 ) {
     var selectedPreset by remember { mutableStateOf(ReportDateRangePreset.LAST_6_CYCLES) }
     var selectedFormat by remember { mutableStateOf(ReportFormat.PDF) }
-    var selectedLanguage by remember { mutableStateOf(ReportLanguage.FRENCH) }
+
     var includeNotes by remember { mutableStateOf(false) }
 
     AlertDialog(
@@ -104,31 +104,6 @@ fun ClinicalReportDialog(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                Text(
-                    text = stringResource(R.string.report_language_label),
-                    style = MaterialTheme.typography.titleSmall
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(LutealSpacing.sm)) {
-                    FilterChip(
-                        selected = selectedLanguage == ReportLanguage.FRENCH,
-                        onClick = { selectedLanguage = ReportLanguage.FRENCH },
-                        label = { Text(stringResource(R.string.report_language_fr)) }
-                    )
-                    FilterChip(
-                        selected = selectedLanguage == ReportLanguage.ENGLISH,
-                        onClick = { selectedLanguage = ReportLanguage.ENGLISH },
-                        label = { Text(stringResource(R.string.report_language_en)) }
-                    )
-                    FilterChip(
-                        selected = selectedLanguage == ReportLanguage.SPANISH,
-                        onClick = { selectedLanguage = ReportLanguage.SPANISH },
-                        label = { Text(stringResource(R.string.report_language_es)) }
-                    )
-                }
-
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
                 LutealToggleRow(
                     title = stringResource(R.string.report_include_notes_title),
                     description = stringResource(R.string.report_include_notes_desc),
@@ -143,7 +118,7 @@ fun ClinicalReportDialog(
                     val config = ClinicalReportConfig(
                         preset = selectedPreset,
                         includeNotes = includeNotes,
-                        language = selectedLanguage,
+                        language = ReportLanguage.ENGLISH,
                         format = selectedFormat
                     )
                     onExport(config)

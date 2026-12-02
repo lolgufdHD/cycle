@@ -40,9 +40,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.platform.LocalContext
 import fr.luteal.core.model.ClinicalReportConfig
 import fr.luteal.core.model.ReportFormat
-import androidx.compose.material.icons.automirrored.rounded.ShowChart
-import fr.luteal.core.model.CycleExclusionReason
-import fr.luteal.core.model.LongitudinalCycleStatsCalculator
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -53,17 +50,13 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.DeviceThermostat
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
-import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.WaterDrop
 import fr.luteal.core.model.Cycle
 import fr.luteal.core.model.CyclePhase
-import fr.luteal.core.model.SymptomPatternCalculator
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -72,10 +65,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -102,14 +93,12 @@ import androidx.compose.ui.unit.dp
 import fr.luteal.app.LutealUiState
 import fr.luteal.app.R
 import fr.luteal.core.common.LocalizedDateFormatter
-import fr.luteal.core.designsystem.component.AdaptiveActionGroup
 import fr.luteal.core.designsystem.component.CalendarLegendCard
 import fr.luteal.core.designsystem.component.LutealCard
 import fr.luteal.core.designsystem.component.LutealEmptyState
 import fr.luteal.core.designsystem.component.LutealPrimaryButton
 import fr.luteal.core.designsystem.component.LutealSecondaryButton
 import fr.luteal.core.designsystem.component.MonthCalendarGrid
-import fr.luteal.core.designsystem.component.ThermalShiftChart
 import fr.luteal.core.designsystem.component.StatusPill
 import fr.luteal.core.designsystem.component.StatusTone
 import fr.luteal.core.designsystem.theme.LocalPhaseColors
@@ -124,8 +113,6 @@ import fr.luteal.core.model.PillDayStatus
 import fr.luteal.core.model.BleedingIntensity
 import fr.luteal.core.model.DailyEntry
 import fr.luteal.core.model.TemperatureUnit
-import fr.luteal.core.model.ThermalShiftCalculator
-import fr.luteal.core.model.ThermalShiftResult
 import fr.luteal.core.model.MonthCalendarProjectionCalculator
 import java.time.Instant
 import java.time.LocalDate
@@ -135,14 +122,11 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
 
-enum class JournalViewMode {
-    CALENDAR,
-    TIMELINE,
-    VARIABILITY,
-    THERMAL,
-    PATTERNS
-}
-
+/**
+ * The Journal is a calendar only. Someone using the app as a Duo partner sees
+ * nothing but the partner's shared calendar; a tracker sees their own records
+ * and, when they also receive a share, can switch to it.
+ */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun JournalScreen(
@@ -150,18 +134,12 @@ fun JournalScreen(
     onSelectDate: (LocalDate) -> Unit,
     onEditCycle: (cycleId: String, newStartDate: LocalDate) -> Unit = { _, _ -> },
     onDeleteCycle: (cycleId: String) -> Unit = {},
-    onToggleCycleExclusion: (cycleId: String, isExcluded: Boolean, reason: CycleExclusionReason?) -> Unit = { _, _, _ -> },
     onExportClinicalReport: (Context, android.net.Uri, ClinicalReportConfig) -> Unit = { _, _, _ -> },
-    onStartPeriod: () -> Unit = {},
     onTogglePillTakenOnDate: (LocalDate, Boolean) -> Unit = { _, _ -> },
-    initialViewMode: JournalViewMode = JournalViewMode.CALENDAR
+    onOpenDuo: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    var selectedViewMode by rememberSaveable { mutableStateOf(initialViewMode) }
-    // With pill tracking on, the timeline, variability, temperature and pattern
-    // views have nothing meaningful to show, so the Journal is the calendar only.
-    val pillTrackingOn = state.preferences.pillRegimenConfig.isEnabled
-    val viewMode = if (pillTrackingOn) JournalViewMode.CALENDAR else selectedViewMode
+    val isPartnerRole = state.preferences.isPartnerRole
     val listState = rememberLazyListState()
     // Duo partner side: the tracker's shared journal, as last received.
     val partnerInputs = remember(state.preferences.duoPartnerSharedHistoryJson) {
@@ -174,7 +152,7 @@ fun JournalScreen(
     var showPartnerCalendar by rememberSaveable {
         mutableStateOf(state.cycles.isEmpty() && state.entries.isEmpty())
     }
-    val activePartnerInputs = partnerInputs?.takeIf { showPartnerCalendar }
+    val activePartnerInputs = partnerInputs?.takeIf { isPartnerRole || showPartnerCalendar }
     val viewingPartner = activePartnerInputs != null
     val calendarSource = remember(activePartnerInputs, state.cycles, state.entries, state.estimateResult, state.biomarkers, state.preferences) {
         if (activePartnerInputs != null) {
@@ -242,16 +220,17 @@ fun JournalScreen(
         return CalendarMonthsFirstIndex + calendarMonths.indexOf(clamped)
     }
 
-    LaunchedEffect(viewMode, viewingPartner) {
-        if (viewMode == JournalViewMode.CALENDAR && scrolledForPartner != viewingPartner) {
+    // A partner without any share yet has no calendar at all.
+    val showCalendar = !isPartnerRole || partnerInputs != null
+
+    LaunchedEffect(viewingPartner, showCalendar) {
+        if (showCalendar && scrolledForPartner != viewingPartner) {
             scrolledForPartner = viewingPartner
             listState.scrollToItem(monthItemIndex(YearMonth.from(state.today)))
         }
     }
-    var showDatePicker by remember { mutableStateOf(false) }
     var cycleToEdit by remember { mutableStateOf<Cycle?>(null) }
     var cycleToDelete by remember { mutableStateOf<Cycle?>(null) }
-    var cycleToManageExclusion by remember { mutableStateOf<Cycle?>(null) }
     var showReportDialog by remember { mutableStateOf(false) }
     var pendingReportConfig by remember { mutableStateOf<ClinicalReportConfig?>(null) }
     val reportPdfLauncher = rememberLauncherForActivityResult(
@@ -290,12 +269,6 @@ fun JournalScreen(
         )
     }
 
-    val recordedEntries = remember(state.entries) {
-        state.entries
-            .filter(DailyEntry::hasObservations)
-            .sortedByDescending(DailyEntry::date)
-    }
-
     val entriesByDate = remember(state.entries) {
         state.entries.associateBy(DailyEntry::date)
     }
@@ -330,8 +303,8 @@ fun JournalScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Pinned header: title, view tabs and, in the calendar, the own/partner
-        // switch, month toolbar and weekday row stay visible while content scrolls.
+        // Pinned header: title and, in the calendar, the own/partner switch,
+        // month toolbar and weekday row stay visible while content scrolls.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -346,114 +319,29 @@ fun JournalScreen(
             ) {
                 ScreenHeader(
                     title = stringResource(R.string.journal_title),
-                    subtitle = stringResource(R.string.journal_subtitle),
+                    subtitle = stringResource(
+                        if (isPartnerRole) R.string.journal_subtitle_partner else R.string.journal_subtitle
+                    ),
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = { showReportDialog = true }) {
-                    Icon(
-                        imageVector = Icons.Rounded.Description,
-                        contentDescription = stringResource(R.string.report_dialog_title),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+                // The clinical report covers the user's own records, which a
+                // partner does not keep.
+                if (!isPartnerRole) {
+                    IconButton(onClick = { showReportDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Description,
+                            contentDescription = stringResource(R.string.report_dialog_title),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
 
-            if (!pillTrackingOn) {
-            @Suppress("DEPRECATION")
-            ScrollableTabRow(
-                selectedTabIndex = viewMode.ordinal,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.primary,
-                edgePadding = LutealSpacing.md,
-                divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
-            ) {
-                Tab(
-                    selected = viewMode == JournalViewMode.CALENDAR,
-                    onClick = { selectedViewMode = JournalViewMode.CALENDAR },
-                    text = {
-                        Text(
-                            text = stringResource(R.string.calendar_view_calendar),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.CalendarMonth,
-                            contentDescription = null
-                        )
-                    }
-                )
-                Tab(
-                    selected = viewMode == JournalViewMode.TIMELINE,
-                    onClick = { selectedViewMode = JournalViewMode.TIMELINE },
-                    text = {
-                        Text(
-                            text = stringResource(R.string.calendar_view_list),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.FormatListBulleted,
-                            contentDescription = null
-                        )
-                    }
-                )
-                Tab(
-                    selected = viewMode == JournalViewMode.VARIABILITY,
-                    onClick = { selectedViewMode = JournalViewMode.VARIABILITY },
-                    text = {
-                        Text(
-                            text = stringResource(R.string.journal_view_variability),
-                            style = MaterialTheme.typography.titleSmall
-                         )
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ShowChart,
-                            contentDescription = null
-                        )
-                    }
-                )
-                Tab(
-                    selected = viewMode == JournalViewMode.THERMAL,
-                    onClick = { selectedViewMode = JournalViewMode.THERMAL },
-                    text = {
-                        Text(
-                            text = stringResource(R.string.journal_view_thermal),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.DeviceThermostat,
-                            contentDescription = null
-                        )
-                    }
-                )
-                Tab(
-                    selected = viewMode == JournalViewMode.PATTERNS,
-                    onClick = { selectedViewMode = JournalViewMode.PATTERNS },
-                    text = {
-                        Text(
-                            text = stringResource(R.string.journal_view_patterns),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Insights,
-                            contentDescription = null
-                        )
-                    }
-                )
-            }
-            }
-
-            if (viewMode == JournalViewMode.CALENDAR) {
+            if (showCalendar) {
                 if (partnerInputs != null) {
                     CalendarOwnerSwitch(
                         viewingPartner = viewingPartner,
+                        showOwnerChips = !isPartnerRole,
                         sharedMonths = partnerInputs.months,
                         updatedOn = partnerInputs.to,
                         sharedCycleStarts = partnerInputs.cycles.size,
@@ -490,7 +378,22 @@ fun JournalScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(LutealSpacing.md)
         ) {
-        if (viewMode == JournalViewMode.CALENDAR) {
+        if (!showCalendar) {
+            // Partner role, but nothing shared yet: there is no calendar to show.
+            item(key = "partner-empty") {
+                LutealEmptyState(
+                    title = stringResource(R.string.journal_partner_empty_title),
+                    body = stringResource(R.string.journal_partner_empty_body),
+                    actionText = stringResource(R.string.journal_partner_empty_action),
+                    onAction = onOpenDuo,
+                    icon = Icons.Rounded.CalendarMonth,
+                    modifier = Modifier.padding(
+                        horizontal = LutealSpacing.lg,
+                        vertical = LutealSpacing.xl
+                    )
+                )
+            }
+        } else {
             // Index 0
             item(key = "calendar-legend") {
                 CalendarLegendCard(showPillLegend = isPillRegimenEnabled)
@@ -518,104 +421,6 @@ fun JournalScreen(
                         showWeekdayHeader = false
                     )
                 }
-            }
-        } else if (viewMode == JournalViewMode.TIMELINE) {
-            if (recordedEntries.isEmpty()) {
-                item {
-                    LutealEmptyState(
-                        title = stringResource(R.string.journal_empty_title),
-                        body = stringResource(R.string.journal_empty_body),
-                        actionText = stringResource(R.string.action_log_today),
-                        onAction = { onSelectDate(state.today) },
-                        icon = Icons.Rounded.CalendarMonth,
-                        modifier = Modifier.padding(
-                            horizontal = LutealSpacing.lg,
-                            vertical = LutealSpacing.xl
-                        )
-                    )
-                }
-                item {
-                    LutealSecondaryButton(
-                        text = stringResource(R.string.journal_choose_date),
-                        onClick = { showDatePicker = true },
-                        icon = Icons.Rounded.CalendarMonth,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            } else {
-                item {
-                    AdaptiveActionGroup(
-                        primary = { actionModifier ->
-                            LutealPrimaryButton(
-                                text = if (state.todayEntry?.hasObservations == true) {
-                                    stringResource(R.string.action_edit_today)
-                                } else {
-                                    stringResource(R.string.action_log_today)
-                                },
-                                onClick = { onSelectDate(state.today) },
-                                icon = if (state.todayEntry?.hasObservations == true) {
-                                    Icons.Rounded.Edit
-                                } else {
-                                    Icons.Rounded.Today
-                                },
-                                modifier = actionModifier
-                            )
-                        },
-                        secondary = { actionModifier ->
-                            LutealSecondaryButton(
-                                text = stringResource(R.string.journal_choose_date),
-                                onClick = { showDatePicker = true },
-                                icon = Icons.Rounded.CalendarMonth,
-                                modifier = actionModifier
-                            )
-                        }
-                    )
-                }
-                recordedEntries
-                    .groupBy { YearMonth.from(it.date) }
-                    .forEach { (_, monthEntries) ->
-                        item(key = "month-${monthEntries.first().date}") {
-                            Text(
-                                text = LocalizedDateFormatter.formatMonthYear(monthEntries.first().date, locale),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = LutealSpacing.xs)
-                            )
-                        }
-                        items(monthEntries, key = { it.date.toString() }) { entry ->
-                            val cycleAtDate = state.cycles.firstOrNull { it.startDate == entry.date }
-                            JournalEntryRow(
-                                entry = entry,
-                                isToday = entry.date == state.today,
-                                cycleStart = cycleAtDate,
-                                onEditCycle = { cycleToEdit = it },
-                                onDeleteCycle = { cycleToDelete = it },
-                                onClick = { onSelectDate(entry.date) }
-                            )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        }
-                    }
-            }
-        } else if (viewMode == JournalViewMode.VARIABILITY) {
-            item {
-                val stats = remember(state.cycles) {
-                    LongitudinalCycleStatsCalculator.calculate(state.cycles)
-                }
-                CycleVariabilityVisualizer(
-                    stats = stats,
-                    onManageExclusion = { cycleId ->
-                        cycleToManageExclusion = state.cycles.firstOrNull { it.id == cycleId }
-                    },
-                    onStartPeriod = onStartPeriod
-                )
-            }
-        } else if (viewMode == JournalViewMode.THERMAL) {
-            item {
-                ThermalHistoryCard(state = state)
-            }
-        } else {
-            item {
-                ObservationPatternsCard(state = state, onSelectDate = onSelectDate)
             }
         }
         }
@@ -672,17 +477,6 @@ fun JournalScreen(
         }
     }
 
-    if (showDatePicker) {
-        JournalDatePickerDialog(
-            today = state.today,
-            onSelect = {
-                showDatePicker = false
-                onSelectDate(it)
-            },
-            onDismiss = { showDatePicker = false }
-        )
-    }
-
     cycleToEdit?.let { cycle ->
         EditCycleDialog(
             cycle = cycle,
@@ -735,6 +529,7 @@ private data class CalendarSource(
 @Composable
 private fun CalendarOwnerSwitch(
     viewingPartner: Boolean,
+    showOwnerChips: Boolean,
     sharedMonths: Int,
     updatedOn: LocalDate,
     sharedCycleStarts: Int,
@@ -742,7 +537,7 @@ private fun CalendarOwnerSwitch(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.xxs)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(LutealSpacing.xs)) {
+        if (showOwnerChips) Row(horizontalArrangement = Arrangement.spacedBy(LutealSpacing.xs)) {
             FilterChip(
                 selected = !viewingPartner,
                 onClick = { onSelect(false) },
@@ -1351,131 +1146,6 @@ private fun SelectedDayInspectionCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun JournalEntryRow(
-    entry: DailyEntry,
-    isToday: Boolean,
-    cycleStart: Cycle?,
-    onEditCycle: (Cycle) -> Unit,
-    onDeleteCycle: (Cycle) -> Unit,
-    onClick: () -> Unit
-) {
-    val locale = LocalConfiguration.current.locales[0]
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(LutealSpacing.xxs)
-    ) {
-        if (cycleStart != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = LutealSpacing.xs),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                ) {
-                    Text(
-                        text = stringResource(R.string.cycle_start_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = LutealSpacing.xs, vertical = 2.dp)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(LutealSpacing.sm)) {
-                    IconButton(
-                        onClick = { onEditCycle(cycleStart) },
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Edit,
-                            contentDescription = stringResource(R.string.cycle_action_edit),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = { onDeleteCycle(cycleStart) },
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Delete,
-                            contentDescription = stringResource(R.string.cycle_action_delete),
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        Surface(
-            onClick = onClick,
-            modifier = Modifier.fillMaxWidth(),
-            color = androidx.compose.ui.graphics.Color.Transparent
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = LutealSpacing.xxl)
-                    .padding(vertical = LutealSpacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(LutealSpacing.md),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BleedingMark(intensity = entry.bleedingIntensity)
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(LutealSpacing.xs)
-                ) {
-                    Text(
-                        text = if (isToday) {
-                            stringResource(R.string.journal_today)
-                        } else {
-                            LocalizedDateFormatter.formatFullDate(entry.date, locale)
-                        },
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    // Levels are drawn rather than spelled out, so a heavy day and
-                    // a mild one no longer render as the same block of grey text.
-                    val levels = listOfNotNull(
-                        entry.painLevel?.let { stringResource(R.string.level_label_pain) to it },
-                        entry.moodLevel?.let { stringResource(R.string.level_label_mood) to it },
-                        entry.energyLevel?.let { stringResource(R.string.level_label_energy) to it }
-                    )
-                    if (levels.isNotEmpty()) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(LutealSpacing.md),
-                            verticalArrangement = Arrangement.spacedBy(LutealSpacing.xs)
-                        ) {
-                            levels.forEach { (label, level) ->
-                                MiniLevel(label = label, level = level)
-                            }
-                        }
-                    }
-                    val trailing = journalEntryTrailingSummary(entry)
-                    if (trailing.isNotEmpty()) {
-                        Text(
-                            text = trailing,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}
-
 /**
  * Recorded flow for the day, as a drop that fills with intensity.
  *
@@ -1575,244 +1245,6 @@ private fun bleedingLabel(intensity: BleedingIntensity): String = stringResource
         BleedingIntensity.HEAVY -> R.string.bleeding_heavy
     }
 )
-
-@Composable
-private fun ThermalHistoryCard(state: LutealUiState) {
-    val cycle = state.currentCycle
-    val unit = TemperatureUnit.entries.firstOrNull {
-        it.name == state.preferences.temperatureUnit
-    } ?: TemperatureUnit.CELSIUS
-    if (cycle == null) {
-        LutealCard(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.xs)) {
-                Text(text = stringResource(R.string.thermal_empty_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = stringResource(R.string.thermal_empty_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        return
-    }
-    val isPillRegimenActive = state.pillStatus !is PillDayStatus.Disabled
-    val observations = state.biomarkers.filter { obs ->
-        !obs.date.isBefore(cycle.startDate) &&
-            (cycle.endDate == null || !obs.date.isAfter(cycle.endDate))
-    }
-    val shift = remember(cycle.startDate, cycle.endDate, observations, isPillRegimenActive) {
-        ThermalShiftCalculator.evaluateCycle(
-            cycleStartDate = cycle.startDate,
-            observations = observations,
-            cycleEndDate = cycle.endDate,
-            isPillRegimenActive = isPillRegimenActive
-        )
-    }
-    LutealCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.sm)) {
-            Text(
-                text = stringResource(R.string.thermal_chart_title),
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                text = stringResource(
-                    if (isPillRegimenActive) {
-                        R.string.thermal_chart_pill_disabled
-                    } else {
-                        R.string.thermal_chart_subtitle
-                    }
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (observations.none { it.bbt != null }) {
-                Text(
-                    text = stringResource(R.string.thermal_empty_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                ThermalShiftChart(
-                    cycleStart = cycle.startDate,
-                    observations = observations,
-                    shift = shift,
-                    unit = unit,
-                    contentDescription = stringResource(
-                        R.string.thermal_chart_summary,
-                        observations.count { it.bbt != null },
-                        observations.count { it.bbt?.isDisturbed == true },
-                        if (shift is ThermalShiftResult.Confirmed) {
-                            stringResource(R.string.thermal_shift_confirmed)
-                        } else {
-                            stringResource(R.string.thermal_chart_no_shift)
-                        }
-                    )
-                )
-                if (shift is ThermalShiftResult.Confirmed) {
-                    Text(
-                        text = stringResource(R.string.thermal_shift_confirmed),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.coverline_label),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun JournalDatePickerDialog(
-    today: LocalDate,
-    onSelect: (LocalDate) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val zone = java.time.ZoneOffset.UTC
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = today.atStartOfDay(zone).toInstant().toEpochMilli(),
-        selectableDates = remember(today) {
-            object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    val date = Instant.ofEpochMilli(utcTimeMillis).atZone(zone).toLocalDate()
-                    return !date.isAfter(today)
-                }
-
-                override fun isSelectableYear(year: Int): Boolean = year <= today.year
-            }
-        }
-    )
-
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    state.selectedDateMillis?.let { millis ->
-                        onSelect(Instant.ofEpochMilli(millis).atZone(zone).toLocalDate())
-                    }
-                },
-                enabled = state.selectedDateMillis != null
-            ) {
-                Text(stringResource(R.string.journal_open_date))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_close))
-            }
-        }
-    ) {
-        DatePicker(state = state)
-    }
-}
-
-@Composable
-private fun ObservationPatternsCard(
-    state: LutealUiState,
-    onSelectDate: (java.time.LocalDate) -> Unit
-) {
-    val isPillRegimenActive = state.pillStatus !is PillDayStatus.Disabled
-    val patterns = remember(state.cycles, state.entries, isPillRegimenActive) {
-        SymptomPatternCalculator.calculate(
-            cycles = state.cycles,
-            entries = state.entries,
-            isPillRegimenActive = isPillRegimenActive
-        )
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.md)) {
-        LutealCard(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.xs)) {
-                Text(
-                    text = stringResource(R.string.journal_patterns_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = stringResource(R.string.journal_patterns_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        if (patterns.isEmpty()) {
-            LutealCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.xs)) {
-                    Text(
-                        text = stringResource(R.string.journal_patterns_empty_title),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.journal_patterns_empty_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(LutealSpacing.xs))
-                    LutealSecondaryButton(
-                        text = stringResource(R.string.action_log_today),
-                        onClick = { onSelectDate(state.today) }
-                    )
-                }
-            }
-        } else {
-            patterns.forEach { pattern ->
-                val label = symptomDisplayName(pattern.symptomId)
-                LutealCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.xs)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.titleSmall
-                            )
-                            Text(
-                                text = stringResource(
-                                    R.string.journal_patterns_total_occurrences,
-                                    pattern.totalOccurrences,
-                                    pattern.cycleCount
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        Text(
-                            text = stringResource(
-                                R.string.journal_patterns_phase_breakdown,
-                                pattern.phaseBreakdown[CyclePhase.MENSTRUAL] ?: 0,
-                                pattern.phaseBreakdown[CyclePhase.FOLLICULAR] ?: 0,
-                                pattern.phaseBreakdown[CyclePhase.OVULATORY] ?: 0,
-                                pattern.phaseBreakdown[CyclePhase.LUTEAL] ?: 0
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        pattern.mostFrequentPhase?.let { topPhase ->
-                            Text(
-                                text = stringResource(
-                                    R.string.journal_patterns_most_frequent_phase,
-                                    journalPhaseLabel(topPhase),
-                                    pattern.phaseBreakdown[topPhase] ?: 0
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun journalPhaseLabel(phase: CyclePhase): String = stringResource(

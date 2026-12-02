@@ -385,6 +385,28 @@ fun SettingsScreen(
             onDismissReportExportState = viewModel::clearReportExportState
         )
 
+        SettingsSectionHeader(title = stringResource(R.string.settings_role_title))
+
+        LutealCard(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.settings_role_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            LutealRadioRow(
+                title = stringResource(R.string.onboarding_role_tracker_title),
+                description = stringResource(R.string.onboarding_role_tracker_desc),
+                selected = !syncState.isPartnerRole,
+                onClick = { viewModel.setUserRole(fr.luteal.core.model.UserRole.PRIMARY_TRACKER) }
+            )
+            LutealRadioRow(
+                title = stringResource(R.string.onboarding_role_partner_title),
+                description = stringResource(R.string.onboarding_role_partner_desc),
+                selected = syncState.isPartnerRole,
+                onClick = { viewModel.setUserRole(fr.luteal.core.model.UserRole.PARTNER_VIEWER) }
+            )
+        }
+
         TrackingContextCard(
             declared = syncState.declaredContexts,
             ageBand = syncState.ageBand,
@@ -431,10 +453,13 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            LutealDestination.entries.forEach { destination ->
+            val startOptions = LutealDestination.visibleFor(syncState.isPartnerRole)
+            val startSelected = LutealDestination.fromPreference(syncState.startDestination)
+                .takeIf { it in startOptions } ?: LutealDestination.DUO
+            startOptions.forEach { destination ->
                 LutealRadioRow(
                     title = stringResource(destination.labelRes),
-                    selected = LutealDestination.fromPreference(syncState.startDestination) == destination,
+                    selected = startSelected == destination,
                     onClick = { viewModel.setStartDestination(destination.name) }
                 )
             }

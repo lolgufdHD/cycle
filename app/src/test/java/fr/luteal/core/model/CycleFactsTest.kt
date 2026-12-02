@@ -74,7 +74,6 @@ class CycleFactsTest {
 
         val folders = translations.map { (folder, _) -> folder }
         assertTrue("Missing values/strings.xml, found $folders", "values" in folders)
-        assertTrue("Missing values-fr/strings.xml, found $folders", "values-fr" in folders)
 
         translations.forEach { (folder, file) ->
             val text = file.readText()

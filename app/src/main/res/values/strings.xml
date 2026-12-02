@@ -134,6 +134,12 @@
 
     <string name="journal_title">Journal</string>
     <string name="journal_subtitle">Look back at what you recorded, day by day.</string>
+    <string name="journal_subtitle_partner">Your Duo partner\'s shared calendar, day by day.</string>
+    <string name="journal_partner_empty_title">Nothing shared yet</string>
+    <string name="journal_partner_empty_body">Once your Duo partner shares their journal, their calendar appears here.</string>
+    <string name="journal_partner_empty_action">Open Duo</string>
+    <string name="settings_role_title">Use of Luteal</string>
+    <string name="settings_role_body">As a Duo partner you don\'t record anything yourself: the Today tab is hidden and the Journal shows your partner\'s calendar.</string>
     <string name="journal_empty_title">Your journal is still empty</string>
     <string name="journal_empty_body">Add a first observation to start building your personal history.</string>
     <string name="journal_today">Today</string>
@@ -615,10 +621,6 @@
     <string name="report_format_label">Document format</string>
     <string name="report_format_pdf">PDF (printable A4)</string>
     <string name="report_format_html">HTML (Standalone web page)</string>
-    <string name="report_language_label">Report language</string>
-    <string name="report_language_fr">Français</string>
-    <string name="report_language_en">English</string>
-    <string name="report_language_es">Español</string>
     <string name="report_include_notes_title">Include private notes</string>
     <string name="report_include_notes_desc">Adds your written notes and treatment details.</string>
     <string name="report_export_action">Generate and export</string>

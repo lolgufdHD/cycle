@@ -34,24 +34,6 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 object ClinicalSymptomNames {
-    private val namesFr = mapOf(
-        "cramps" to "Crampes utérines",
-        "headache" to "Céphalées / Maux de tête",
-        "abdominal_pain" to "Douleurs abdominales",
-        "backache" to "Douleurs lombaires / Mal de dos",
-        "muscle_aches" to "Courbatures / Tensions musculaires",
-        "pelvic_pain_outside_period" to "Douleurs pelviennes hors règles",
-        "mood_changes" to "Variations de l'humeur / Irritabilité",
-        "anxiety" to "Anxiété / Tension",
-        "fatigue" to "Fatigue / Asthénie",
-        "sleep_issue" to "Troubles du sommeil",
-        "bloating" to "Ballonnements",
-        "nausea" to "Nausées",
-        "digestive_changes" to "Troubles digestifs / Transit",
-        "acne" to "Acné",
-        "breast_tenderness" to "Tension mammaire / Mastodynies"
-    )
-
     private val namesEn = mapOf(
         "cramps" to "Uterine cramps",
         "headache" to "Headaches / Migraines",
@@ -70,28 +52,8 @@ object ClinicalSymptomNames {
         "breast_tenderness" to "Breast tenderness"
     )
 
-    private val namesEs = mapOf(
-        "cramps" to "Calambres uterinos",
-        "headache" to "Cefalea / dolor de cabeza",
-        "abdominal_pain" to "Dolor abdominal",
-        "backache" to "Dolor lumbar",
-        "muscle_aches" to "Dolores / tensión muscular",
-        "pelvic_pain_outside_period" to "Dolor pélvico fuera de la regla",
-        "mood_changes" to "Cambios de humor / irritabilidad",
-        "anxiety" to "Ansiedad / tensión",
-        "fatigue" to "Cansancio / astenia",
-        "sleep_issue" to "Alteraciones del sueño",
-        "bloating" to "Hinchazón abdominal",
-        "nausea" to "Náuseas",
-        "digestive_changes" to "Cambios digestivos / tránsito",
-        "acne" to "Acné",
-        "breast_tenderness" to "Sensibilidad mamaria / mastalgia"
-    )
-
     private fun namesFor(language: ReportLanguage): Map<String, String> = when (language) {
-        ReportLanguage.FRENCH -> namesFr
         ReportLanguage.ENGLISH -> namesEn
-        ReportLanguage.SPANISH -> namesEs
     }
 
     fun getName(symptomId: String, language: ReportLanguage): String {

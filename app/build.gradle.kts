@@ -39,7 +39,7 @@ android {
         // back to English. AndroidX and Material would bring translations for
         // 84 locales (most of resources.arsc); keep this in step with
         // res/xml/locales_config.xml and the values-* folders.
-        androidResources.localeFilters += listOf("fr", "es", "en")
+        androidResources.localeFilters += listOf("en")
         // Default folicular base URL for online sync. The debug/dev build
         // targets the local trial server (emulator loopback); the release
         // build overrides this with the production API (see buildTypes).

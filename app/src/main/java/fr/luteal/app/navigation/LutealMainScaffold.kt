@@ -63,8 +63,14 @@ fun LutealMainScaffold(
     // app shows the start screen chosen in Settings. Saved across rotation
     // and process death, so the preference applies only to a fresh launch.
     var chosenDestination by rememberSaveable { mutableStateOf<LutealDestination?>(null) }
-    val selectedDestination = chosenDestination
-        ?: LutealDestination.fromPreference(uiState.preferences.startDestination)
+    // A Duo partner records nothing, so the Today tab is hidden for them and
+    // anything that would land there opens Duo instead.
+    val isPartnerRole = uiState.preferences.isPartnerRole
+    val visibleDestinations = LutealDestination.visibleFor(isPartnerRole)
+    val selectedDestination = (chosenDestination
+        ?: LutealDestination.fromPreference(uiState.preferences.startDestination))
+        .takeIf { it in visibleDestinations }
+        ?: LutealDestination.DUO
     var editorRequest by remember { mutableStateOf<EditorRequest?>(null) }
     var showBackfillDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -94,8 +100,10 @@ fun LutealMainScaffold(
             }
             fr.luteal.app.MainActivity.WIDGET_DESTINATION_TODAY_EDITOR -> {
                 chosenDestination = LutealDestination.TODAY
-                viewModel.clearEntrySaveState()
-                editorRequest = EditorRequest(uiState.today, startPeriodIntent = false)
+                if (!uiState.preferences.isPartnerRole) {
+                    viewModel.clearEntrySaveState()
+                    editorRequest = EditorRequest(uiState.today, startPeriodIntent = false)
+                }
             }
             fr.luteal.app.MainActivity.WIDGET_DESTINATION_DUO -> {
                 chosenDestination = LutealDestination.DUO
@@ -134,6 +142,7 @@ fun LutealMainScaffold(
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 bottomBar = {
                     LutealBottomNavigationBar(
+                        destinations = visibleDestinations,
                         selectedDestination = selectedDestination,
                         onSelectDestination = { chosenDestination = it }
                     )
@@ -172,15 +181,9 @@ fun LutealMainScaffold(
                                 onDeleteCycle = { cycleId ->
                                     viewModel.deleteCycle(cycleId)
                                 },
-                                onToggleCycleExclusion = { cycleId, isExcluded, reason ->
-                                    viewModel.toggleCycleExclusion(cycleId, isExcluded, reason)
-                                },
                                 onExportClinicalReport = viewModel::exportClinicalReport,
-                                onStartPeriod = {
-                                    viewModel.clearEntrySaveState()
-                                    editorRequest = EditorRequest(uiState.today, startPeriodIntent = true)
-                                },
-                                onTogglePillTakenOnDate = viewModel::setPillTakenOnDate
+                                onTogglePillTakenOnDate = viewModel::setPillTakenOnDate,
+                                onOpenDuo = { chosenDestination = LutealDestination.DUO }
                             )
                             LutealDestination.DUO -> DuoScreen(
                                 onOpenSettings = {
@@ -233,6 +236,7 @@ fun LutealMainScaffold(
 
 @Composable
 internal fun LutealBottomNavigationBar(
+    destinations: List<LutealDestination> = LutealDestination.entries,
     selectedDestination: LutealDestination,
     onSelectDestination: (LutealDestination) -> Unit,
     modifier: Modifier = Modifier
@@ -254,7 +258,7 @@ internal fun LutealBottomNavigationBar(
             containerColor = MaterialTheme.colorScheme.surface,
             modifier = modifier
         ) {
-            LutealDestination.entries.forEach { destination ->
+            destinations.forEach { destination ->
                 val visibleLabelRes = if (
                     useCompactNavigationLabels && destination == LutealDestination.TODAY
                 ) {
@@ -313,5 +317,9 @@ internal enum class LutealDestination(
         /** The stored start-screen preference; unknown values fall back to Today. */
         fun fromPreference(name: String?): LutealDestination =
             entries.firstOrNull { it.name == name } ?: TODAY
+
+        /** Tabs shown in the bottom bar: a Duo partner has no Today tab. */
+        fun visibleFor(isPartnerRole: Boolean): List<LutealDestination> =
+            if (isPartnerRole) entries.filter { it != TODAY } else entries
     }
 }

@@ -143,6 +143,11 @@ fun DuoScreen(
             title = stringResource(R.string.duo_title),
             subtitle = stringResource(subtitleRes)
         )
+        // Partner side: the shared cycle ring comes first, so it is the first
+        // thing seen when opening Duo.
+        if (state.phase == DuoPhase.PartnerActive) {
+            PartnerCountdownCard(state)
+        }
         if (state.phase != DuoPhase.NoAccount) {
             TextButton(onClick = { viewModel.refresh() }) {
                 Text(text = stringResource(R.string.duo_refresh))
@@ -621,6 +626,20 @@ private fun BooleanGrantToggle(
 // --- Partner: the received projection ---------------------------------------
 
 @Composable
+private fun PartnerCountdownCard(state: DuoUiState) {
+    val shared = state.projection?.countdown?.takeIf { !state.keyMissing } ?: return
+    LutealCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.sm)) {
+            Text(
+                text = stringResource(R.string.duo_partner_countdown_title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            SharedCountdownRing(shared)
+        }
+    }
+}
+
+@Composable
 private fun PartnerActiveSection(
     state: DuoUiState,
     onTogglePartnerPillReminder: (Boolean) -> Unit,
@@ -681,18 +700,6 @@ private fun PartnerActiveSection(
                 style = MaterialTheme.typography.titleMedium
             )
             SharedProjectionList(state = state)
-        }
-    }
-
-    state.projection?.countdown?.takeIf { !state.keyMissing }?.let { shared ->
-        LutealCard(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.sm)) {
-                Text(
-                    text = stringResource(R.string.duo_partner_countdown_title),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                SharedCountdownRing(shared)
-            }
         }
     }
 

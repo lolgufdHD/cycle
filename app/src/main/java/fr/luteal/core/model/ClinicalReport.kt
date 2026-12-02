@@ -9,9 +9,7 @@ enum class ReportFormat {
 }
 
 enum class ReportLanguage(val languageTag: String) {
-    FRENCH("fr"),
-    ENGLISH("en"),
-    SPANISH("es");
+    ENGLISH("en");
 
     val locale: Locale = Locale.forLanguageTag(languageTag)
 }
@@ -29,7 +27,7 @@ data class ClinicalReportConfig(
     val startDate: LocalDate? = null,
     val endDate: LocalDate? = null,
     val includeNotes: Boolean = false,
-    val language: ReportLanguage = ReportLanguage.FRENCH,
+    val language: ReportLanguage = ReportLanguage.ENGLISH,
     val format: ReportFormat = ReportFormat.PDF
 )
 

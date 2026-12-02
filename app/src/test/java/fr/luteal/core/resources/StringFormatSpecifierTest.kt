@@ -22,7 +22,7 @@ class StringFormatSpecifierTest {
     /**
      * Every translation, discovered rather than listed, so a new locale is
      * covered the moment its folder exists. `values/` holds English (the
-     * fallback for untranslated locales); `values-fr/` holds French.
+     * fallback for untranslated locales and currently the only language).
      */
     private val translations = File("src/main/res")
         .listFiles { file -> file.isDirectory && file.name.startsWith("values") }
@@ -67,10 +67,9 @@ class StringFormatSpecifierTest {
     }
 
     @Test
-    fun `default and french resource files are present`() {
+    fun `default resource file is present`() {
         val found = translations.map { it.folder }
         assertTrue("Missing values/strings.xml, found $found", "values" in found)
-        assertTrue("Missing values-fr/strings.xml, found $found", "values-fr" in found)
     }
 
     @Test

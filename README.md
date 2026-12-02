@@ -7,7 +7,7 @@ Recorded observations are labelled as recorded. Predictions are labelled as
 estimates, shown as a range rather than a confident date, and the app says what
 the range was derived from. Luteal makes no diagnosis.
 
-The app is French-first; English and Spanish are also shipped. It works
+The app ships in English. It works
 entirely offline by default, with optional end-to-end encrypted sync.
 
 ## Features
@@ -119,8 +119,8 @@ tagging:
    match `versionName` exactly (`v2.0.4` for `"2.0.4"`).
 2. Add `fastlane/metadata/android/{en-US,fr-FR,es-ES}/changelogs/<versionCode>.txt`,
    each at most 500 bytes.
-3. Keep `values`, `values-fr` and `values-es` strings in parity
-   (`scripts/check-string-parity.py`).
+3. Strings live in `values/` only; `scripts/check-string-parity.py` checks
+   parity again once a translation is added.
 
 ```sh
 git tag v2.0.4
