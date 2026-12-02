@@ -1,0 +1,4 @@
+- Partner role in Settings: no Today tab, the Journal shows only your partner's calendar.
+- Journal: calendar only; the timeline and chart views are gone.
+- Duo: the cycle ring is shown first; changes reach the partner within seconds while the app is open.
+- The app is now in English only.

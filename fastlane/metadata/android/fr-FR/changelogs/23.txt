@@ -1,0 +1,4 @@
+- Rôle partenaire dans les réglages : sans onglet Aujourd'hui, le Journal n'affiche que le calendrier du partenaire.
+- Journal : calendrier uniquement ; la chronologie et les graphiques sont retirés.
+- Duo : l'anneau du cycle s'affiche en premier ; les changements arrivent en quelques secondes quand l'app est ouverte.
+- L'application est désormais uniquement en anglais.
