@@ -81,7 +81,9 @@ internal fun CountdownRingView(
         }
         CountdownBasis.TYPICAL -> stringResource(R.string.countdown_support_typical, nextDate)
     }
-    val probablePhase = countdown.phaseOn(day)?.takeUnless { todayHasFlow || countdown.isLate }
+    // On the pill the pack decides everything: "active pills" adds nothing
+    // the headline and the bleed date have not already said.
+    val probablePhase = countdown.phaseOn(day)?.takeUnless { todayHasFlow || countdown.isLate || isPill }
     val phaseLine = probablePhase?.let { stringResource(R.string.countdown_probably, countdownPhaseLabel(it)) }
     val a11y = listOfNotNull(
         stringResource(R.string.cycle_day, day),

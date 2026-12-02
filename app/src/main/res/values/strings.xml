@@ -814,7 +814,7 @@
     <string name="countdown_phase_pill_active">Active pills</string>
     <string name="countdown_period_tomorrow">Period expected tomorrow</string>
     <string name="countdown_pause_tomorrow">Pill break starts tomorrow</string>
-    <string name="countdown_support_pill">Pill break from %1$s, bleed likely then</string>
+    <string name="countdown_support_pill">Bleed likely around %1$s</string>
     <string name="countdown_support_typical">Typical 28-day cycle until you have recorded one: around %1$s</string>
     <string name="countdown_probably">Probably: %1$s</string>
     <string name="countdown_pill_next_bleed">Next pill break from %1$s</string>

@@ -422,13 +422,19 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_appearance_title),
                 body = stringResource(R.string.settings_appearance_body)
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = LutealSpacing.sm),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
             SettingsInformationRow(
                 icon = Icons.Rounded.HealthAndSafety,
                 title = stringResource(R.string.settings_about_title),
                 body = stringResource(R.string.settings_about_body)
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = LutealSpacing.sm),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
             Text(
                 text = stringResource(R.string.settings_temperature_unit_title),
                 style = MaterialTheme.typography.titleMedium
@@ -443,7 +449,10 @@ fun SettingsScreen(
                 selected = syncState.temperatureUnit == "FAHRENHEIT",
                 onClick = { viewModel.setTemperatureUnit("FAHRENHEIT") }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = LutealSpacing.sm),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
             Text(
                 text = stringResource(R.string.settings_start_screen_title),
                 style = MaterialTheme.typography.titleMedium
