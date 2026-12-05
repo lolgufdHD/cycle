@@ -1,0 +1,1 @@
+- Journal with the pill: the expected bleed now covers the pill break, not a two-week window from past cycles.
