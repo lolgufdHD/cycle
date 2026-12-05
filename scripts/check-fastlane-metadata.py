@@ -10,8 +10,8 @@ MAX_TITLE_CHARS = 50
 MAX_SHORT_DESC_CHARS = 80
 MAX_FULL_DESC_CHARS = 4000
 
-REQUIRED_CHANGELOG_LOCALES = ("en-US", "fr-FR", "es-ES")
-ALL_METADATA_LOCALES = ("en-US", "fr-FR", "es-ES")
+REQUIRED_CHANGELOG_LOCALES = ("en-US",)
+ALL_METADATA_LOCALES = ("en-US",)
 
 
 def parse_build_gradle(path: Path) -> tuple[int, str]:

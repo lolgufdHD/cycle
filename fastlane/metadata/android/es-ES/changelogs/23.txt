@@ -1,4 +1,0 @@
-- Rol de pareja en Ajustes: sin pestaña Hoy, el Diario muestra solo el calendario de tu pareja.
-- Diario: solo calendario; se retiran la cronología y los gráficos.
-- Duo: el anillo del ciclo aparece primero; los cambios llegan en segundos con la app abierta.
-- La app ahora está solo en inglés.

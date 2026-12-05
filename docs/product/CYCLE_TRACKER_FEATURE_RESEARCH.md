@@ -24,7 +24,7 @@ This inventory defines the product capabilities commonly expected from mature cy
 | Existing cycle history | Users can enter recent period starts | Support manual backfill and correction | No |
 | Typical cycle questions | Some products request average duration | Prefer recorded dates; optional user-provided values are labeled as user estimates | No |
 | Tracking goals | Logging, understanding patterns, Duo support | Optional personalization without medical promises | No |
-| Units and locale | Temperature, dates, language | French dates, configurable Celsius where temperature is added | No |
+| Units and locale | Temperature, dates, language | English copy with device-locale dates, Celsius or Fahrenheit | No |
 | Privacy introduction | Explain storage and sharing before collection | Required before first sensitive entry or Duo authorization | No |
 
 ### 2. Daily observations
@@ -170,7 +170,7 @@ The local configuration and partner preview can be completed before those capabi
 - Scalable text and reflow
 - Reduced motion
 - State never communicated by color alone
-- Plain French and translation-safe complete sentences
+- Plain English and translation-safe complete sentences
 - Inclusive language for bodies, relationships, and goals
 - Usable without recording sex, fertility intentions, gender, or a condition
 

@@ -21,7 +21,7 @@ ANCHOR_DATE  ?= $(shell date -u +%F)
 
 help:
 	@echo "Luteal Build & Release Targets:"
-	@echo "  make dev             - Build debug APK (fr.luteal.app.dev, Luteal Dev)"
+	@echo "  make dev             - Build debug APK (fr.luteal.app, labelled Luteal Dev)"
 	@echo "  make dev-install     - Build and install debug APK onto connected device"
 	@echo "  make release-seed    - Generate demo backup and open release import preview"
 	@echo "  make release-build   - Build signed release APK -> $(RELEASE_APK) and print F-Droid metadata"
@@ -41,7 +41,7 @@ dev:
 dev-install:
 	@echo "==> Installing debug APK (Luteal Dev) on connected device..."
 	./gradlew installDebug
-	@echo "==> Installed package: fr.luteal.app.dev"
+	@echo "==> Installed package: fr.luteal.app (Luteal Dev)"
 
 release-seed:
 	@bash ./scripts/seed-release.sh "$(ADB)" "$(DEVICE)" "fr.luteal.app" "$(ANCHOR_DATE)"

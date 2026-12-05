@@ -6,6 +6,8 @@ import fr.luteal.core.model.CachedDuoCycleProjection
 import fr.luteal.core.model.Cycle
 import fr.luteal.core.model.CycleEstimateCalculator
 import fr.luteal.core.model.DuoCycleProjectionStatus
+import fr.luteal.core.model.PillDayStatus
+import fr.luteal.core.model.PillRegimenCalculator
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -34,15 +36,34 @@ class WidgetSnapshotFactory @Inject constructor() {
             .asSequence()
             .filter { it.endDate == null && !it.startDate.isAfter(today) }
             .maxByOrNull(Cycle::startDate)
-            ?: return PersonalWidgetSnapshot.NoCurrentCycle(today, estimateResult)
+            ?: return PersonalWidgetSnapshot.NoCurrentCycle(today, estimateResult, pillBreak(preferences, today))
 
         return PersonalWidgetSnapshot.Available(
             today = today,
             cycleDay = ChronoUnit.DAYS.between(currentCycle.startDate, today).toInt() + 1,
             recordedStart = currentCycle.startDate,
             estimateResult = estimateResult,
-            hasTodayObservation = hasTodayObservation
+            hasTodayObservation = hasTodayObservation,
+            pillBreak = pillBreak(preferences, today)
         )
+    }
+
+    private fun pillBreak(preferences: UserPreferences, today: LocalDate): PillBreakSummary? {
+        val config = preferences.pillRegimenConfig
+        if (!preferences.isPillRegimenEnabled || config.startDate == null) return null
+        return when (val status = PillRegimenCalculator.evaluate(config, today)) {
+            is PillDayStatus.PauseDay -> PillBreakSummary(
+                nextStart = null,
+                dayOfPause = status.dayOfPause,
+                pauseDays = status.pauseDays
+            )
+            else -> {
+                // Continuous use has no break and no expected bleed: fall back
+                // to the history estimate rather than show nothing.
+                val start = PillRegimenCalculator.nextPauseStart(config, today) ?: return null
+                PillBreakSummary(nextStart = start, pauseDays = config.pauseDays)
+            }
+        }
     }
 
     fun duo(

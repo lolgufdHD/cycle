@@ -2,7 +2,7 @@
 
 Luteal exposes two independent Android home-screen widget providers:
 
-- **Luteal · Mon cycle** reads the local cycle history and uses the same
+- **Luteal · My cycle** reads the local cycle history and uses the same
   `CycleEstimateCalculator` as the Today screen.
 - **Luteal · Duo** reads only the grant-filtered `DuoProjection` cache. It never
   derives shared content directly from the tracker's private repositories.
@@ -17,7 +17,7 @@ neutral copy.
 Revealing content necessarily sends that visible content to the launcher. The
 launcher may retain a previous render, preview, or screenshot after the widget
 is concealed again. The Settings privacy copy states this limitation. Widgets
-never show private notes, symptoms, mood, energy, or support-message content.
+never show private notes, symptoms, mood, or energy.
 
 ## Recorded facts and estimates
 
@@ -41,7 +41,7 @@ Glance uses a bounded `SizeMode.Responsive` set:
 | Wide | 250 × 110 dp | Two-column recorded and estimated facts |
 | Expanded | 250 × 180 dp | Supporting state and contextual action |
 
-French text and the 48 dp privacy control determine the breakpoints. Launchers
+The longest labels and the 48 dp privacy control determine the breakpoints. Launchers
 may map these dimensions to different cell counts.
 
 ## Updates
@@ -51,7 +51,10 @@ may map these dimensions to different cell counts.
 - One WorkManager task re-renders date-sensitive content after local midnight.
 - Date, time-zone, time, and locale broadcasts reschedule maintenance.
 - Duo uses one immediate and one twelve-hour periodic worker, both constrained
-  to network connectivity and gated by `SyncMode.ONLINE_CLOUD`.
+  to network connectivity and gated by `SyncMode.ONLINE_CLOUD`. On a partner's
+  device the Duo cache is also refreshed every 15 minutes in the background and
+  within seconds while the app is open (see
+  `docs/architecture/DUO_REALTIME.md`), so the widget follows along.
 - Transient Duo failures preserve the last valid cache. A confirmed missing
   relationship clears it.
 
@@ -59,7 +62,7 @@ Widget rendering itself never accesses the network.
 
 ## Verification
 
-The feature is covered by pure snapshot tests, Glance layout tests, translation
-parity tests, and an Android database migration test. Release checks must still
+The feature is covered by pure snapshot tests, Glance layout tests, string resource
+tests, and an Android database migration test. Release checks must still
 include representative launchers, 200 percent font scaling, TalkBack, light and
 dark themes, process death, resize, and local date changes.

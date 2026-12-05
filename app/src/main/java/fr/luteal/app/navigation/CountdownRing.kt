@@ -54,6 +54,11 @@ internal fun CountdownRingView(
     val todayHasFlow = ring.flowByDay[day]?.isPeriodFlow() == true
     val isPill = countdown.basis == CountdownBasis.PILL_PACK
     val nextDate = LocalizedDateFormatter.formatShortDate(countdown.nextStart, locale)
+    val hasFlowThisPack = ring.flowByDay.any { (d, intensity) -> d <= day && intensity.isPeriodFlow() }
+    val bleedDate = LocalizedDateFormatter.formatShortDate(
+        countdown.expectedBleedDate(hasFlowThisPack),
+        locale
+    )
 
     val todayWord = stringResource(R.string.today_title)
     val todayLine = buildAnnotatedString {
@@ -71,7 +76,7 @@ internal fun CountdownRingView(
         else -> pluralStringResource(R.plurals.countdown_days_until_period, daysLeft, daysLeft)
     }
     val support = when (countdown.basis) {
-        CountdownBasis.PILL_PACK -> stringResource(R.string.countdown_support_pill, nextDate)
+        CountdownBasis.PILL_PACK -> stringResource(R.string.countdown_support_pill, bleedDate)
         CountdownBasis.PERSONAL -> ring.estimateWindow?.let {
             stringResource(
                 R.string.estimate_window_subhead,

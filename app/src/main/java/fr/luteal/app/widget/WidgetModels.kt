@@ -10,7 +10,8 @@ sealed interface PersonalWidgetSnapshot {
 
     data class NoCurrentCycle(
         val today: LocalDate,
-        val estimateResult: CycleEstimateResult
+        val estimateResult: CycleEstimateResult,
+        val pillBreak: PillBreakSummary? = null
     ) : PersonalWidgetSnapshot
 
     data class Available(
@@ -18,11 +19,23 @@ sealed interface PersonalWidgetSnapshot {
         val cycleDay: Int,
         val recordedStart: LocalDate,
         val estimateResult: CycleEstimateResult,
-        val hasTodayObservation: Boolean
+        val hasTodayObservation: Boolean,
+        val pillBreak: PillBreakSummary? = null
     ) : PersonalWidgetSnapshot
 
     data object ReadFailure : PersonalWidgetSnapshot
 }
+
+/**
+ * With pill tracking on, the expected bleed is the pill break, so the widget
+ * shows it instead of the estimate from past cycles. [dayOfPause] is set while
+ * the break is under way; otherwise [nextStart] is when it begins.
+ */
+data class PillBreakSummary(
+    val nextStart: LocalDate?,
+    val dayOfPause: Int? = null,
+    val pauseDays: Int
+)
 
 sealed interface DuoWidgetSnapshot {
     data object SetupRequired : DuoWidgetSnapshot

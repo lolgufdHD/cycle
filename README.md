@@ -7,10 +7,21 @@ Recorded observations are labelled as recorded. Predictions are labelled as
 estimates, shown as a range rather than a confident date, and the app says what
 the range was derived from. Luteal makes no diagnosis.
 
-The app ships in English. It works
-entirely offline by default, with optional end-to-end encrypted sync.
+The app is in English. It works entirely offline by default, with optional
+end-to-end encrypted sync and partner sharing (Duo).
 
 ## Features
+
+### Getting started
+
+Onboarding asks how the app will be used, then two optional questions:
+
+- **Role:** personal tracking, or Duo partner (following someone who shares
+  with you). The role can be changed later in Settings.
+- **Areas of focus:** PMS, PMDD, endometriosis, PCOS, perimenopause, thyroid.
+  Timing-related contexts (PCOS, perimenopause, thyroid) widen the estimate
+  range; the others only adapt the symptom list. Neither is a diagnosis.
+- **Age range:** used only to adjust how wide estimates are.
 
 ### Today
 
@@ -20,49 +31,112 @@ entirely offline by default, with optional end-to-end encrypted sync.
   flow is drawn on the ring.
   - The ring length comes from your own recorded cycles. Until one cycle is
     complete, a typical 28-day cycle is used and labelled as such.
-  - With pill tracking on, the ring is one pack long (active + pause days) and
-    counts down to the next pill break; the pause is marked as the expected
-    withdrawal bleed.
+  - With pill tracking on, the ring is one pack long (active + pause days),
+    counts down to the next pill break and says when the withdrawal bleed is
+    likely.
   - A late period is reported as "N days later than expected" instead of the
     ring wrapping around.
+- **Today's observations** with a shortcut to edit them, a **Log period start**
+  button, and, with pill tracking on, a card to mark today's pill as taken.
+- **Tip of the day** for the likely phase, filtered by your focus areas and
+  recent symptoms; a sourced cycle fact when the phase cannot be determined.
+- **Next period:** the estimated range, what it is based on, and a way to add
+  past cycle starts. On the pill this shows the next pill break instead.
+- **Your cycles at a glance** once two cycles are recorded.
 - **Period starts from logged flow.** Logging light, medium or heavy flow at
-  least 14 days after the last start begins a new cycle automatically, so the
-  cycle day and estimate never go stale because "Log period start" was not
-  tapped. Spotting never starts a cycle. Missing starts in older data are
-  added once after updating.
+  least 14 days after the last start begins a new cycle automatically.
+  Spotting never starts a cycle.
+
+### Logging a day
+
+- Flow (none, spotting, light, medium, heavy), pain, mood and energy (1–5).
+- Symptoms in three groups (pain, body and digestion, mood and energy), adapted
+  to your focus areas, and private notes.
+- Biomarkers: basal body temperature (°C or °F) with disturbances, cervical
+  fluid, and LH and hCG test results.
 
 ### Journal
 
-- Months scroll vertically; a bar under each day marks period days, darker for
-  heavier flow, and pill days carry a pill icon.
-- The title, view tabs, own/partner switch, month toolbar and weekday row stay
-  pinned while the months scroll.
-- With pill tracking on, the Journal shows the calendar only: the timeline,
-  variability, temperature and pattern views are hidden because they do not
-  apply to a pill regimen.
+The Journal is a calendar.
 
-### Settings
-
-- Choose which screen the app opens on (Today, Journal, …).
+- Months scroll vertically from your earliest record to a year ahead; the month
+  toolbar and weekday row stay pinned, and a picker jumps to any month.
+- A bar under each day marks period days, darker for heavier flow. Future
+  periods are outlined as estimates. Pill days carry a pill icon.
+- On the pill, the expected bleed is the pause of each pack, not a window
+  derived from past cycles.
+- Tapping a day shows what was recorded and lets you edit it, mark the pill,
+  or move or delete a cycle start.
+- **Medical consultation report:** a summary of cycles, flow, pain and symptoms
+  for the last 3, 6 or 12 cycles or all history, as printable PDF or HTML, with
+  or without private notes.
 
 ### Duo (optional, needs sync)
 
 A tracker can pair with a partner and choose, field by field, what the partner
-may see. Everything is composed and encrypted on the tracker's device; a field
-that is not granted is never sent.
+may see. Pairing uses a link that carries the encryption key, so the server
+never has it. Everything is composed and encrypted on the tracker's device; a
+field that is not granted is never sent.
 
-- Cycle day, period estimate, mood, energy and pill status (with an optional
-  partner-side reminder and "pill taken" alert).
-- **Cycle countdown:** the same ring as on Today. The partner's device keeps the
-  day count moving between updates and rolls a pill pack forward on its own.
+What can be shared:
+
+- Cycle day, estimated next period, mood and energy.
+- Pill pack status, with an optional partner-side pill reminder and a
+  "pill taken" alert.
+- **Cycle countdown:** the same ring as on Today. The partner's device keeps
+  the day count moving between updates and rolls a pill pack forward on its own.
 - **Shared journal:** flow, estimate, mood/energy and pill days for the last 3,
-  6 or 12 months, shown read-only in the partner's Journal calendar, which also
-  reaches a year ahead for shared pill packs and the estimate. A line shows when
-  the shared copy was last updated and how many period starts it contains.
-- Private notes, symptoms, pain and biomarkers are never shared.
+  6 or 12 months, shown read-only in the partner's Journal calendar.
 
-Support requests were removed in 2.0.4; a grant left over from an older version
-is withdrawn automatically.
+Private notes, symptoms, pain and biomarkers are never shared.
+
+**Updates.** The tracker's device publishes right after every relevant change
+(a pill marked, an entry saved, a cycle edited, sharing changed). While the
+partner's app is open, it picks changes up within seconds; in the background
+it checks every 15 minutes. See
+[docs/architecture/DUO_REALTIME.md](docs/architecture/DUO_REALTIME.md),
+including the server endpoint that would make updates instant.
+
+### Partner role
+
+Choosing "Duo partner" in Settings tailors the app to following someone else:
+
+- The Today tab is hidden; the app opens on Duo or the Journal.
+- The Journal shows only the partner's shared calendar, or a pointer to Duo
+  until something is shared.
+- The Duo tab puts the shared cycle ring first, followed by phase guidance for
+  supporting your partner and an explainer of the cycle phases.
+
+### Reminders
+
+All reminders are scheduled on the device.
+
+- Daily observation reminder, skipped if today is already logged.
+- Alert 1–3 days before the estimated period window, and a prompt when a cycle
+  runs past it. With pill tracking on, the alert comes before the next pill
+  break instead, and the late-cycle prompt is off.
+- Pill reminder on active pack days. Pack schedules: 21/7, 24/4, 28 continuous
+  or custom.
+- Notification text is concealed by default; it can be descriptive or custom.
+
+### Home-screen widgets
+
+- **Luteal · My cycle:** recorded cycle day and estimated range; with pill
+  tracking on, the next pill break (or the day of the current one).
+- **Luteal · Duo:** only what is shared in your Duo.
+
+Both start concealed and have a privacy control. See
+[docs/product/HOME_SCREEN_WIDGETS.md](docs/product/HOME_SCREEN_WIDGETS.md).
+
+### Settings
+
+- Role (personal tracking or Duo partner) and the screen the app opens on.
+- Focus areas, age range, temperature unit.
+- App lock with PIN and biometrics, auto-lock timeout, and masking in recent
+  apps (blocks screenshots).
+- Export and import a JSON backup (merge or replace), and erase all local data.
+- Sync: online mode, recovery code, and the server address (official or
+  self-hosted).
 
 ## Privacy
 
@@ -75,10 +149,10 @@ is withdrawn automatically.
 - No advertising, no analytics, no Google Play Services, no Firebase.
 - Crash reporting is ACRA with a consent dialog: nothing is sent unless the user
   reads it and chooses to send. Tracking data is not included.
-- When sync is on, records are encrypted on this device before upload. The
-  server stores ciphertext and routing metadata. It also issued the account
-  code and receives that code again when a device is added, so the app does
-  not claim the operator has never seen the key. See
+- When sync is on, records are encrypted on this device before upload. New
+  accounts create their recovery code on the device and never send it, so the
+  server operator cannot read the data. Older accounts, whose code the server
+  issued, can upgrade to this in Settings. See
   [docs/architecture/E2EE_DESIGN.md](docs/architecture/E2EE_DESIGN.md).
 
 ## Building
@@ -91,8 +165,10 @@ Requires JDK 21 and the Android SDK (compileSdk 37, minSdk 26).
 ./gradlew assembleRelease        # release build
 ```
 
-A plain clone builds with no other checkout present: the folicular API contract
-is vendored under [`contract/`](contract/README.md).
+The debug build is labelled "Luteal Dev" but keeps the application ID
+`fr.luteal.app`, so it installs next to the side-by-side release APKs from
+GitHub, not next to a regular `fr.luteal.app` install. A plain clone builds with no other checkout present: the
+folicular API contract is vendored under [`contract/`](contract/README.md).
 
 Release signing reads `keystore.properties` at the repository root - copy
 `keystore.properties.example` and fill it in. Without that file the release
@@ -112,19 +188,18 @@ including F-Droid's, are unaffected.
 ### Releases
 
 Pushing a tag `v<versionName>` runs `.github/workflows/release.yml`, which
-builds a signed side-by-side APK and attaches it to a GitHub release. Before
-tagging:
+checks the store metadata, builds a signed side-by-side APK and attaches it to
+a GitHub release. There is no separate CI build on pushes, so run the unit
+tests locally before tagging. Then:
 
 1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`. The tag must
-   match `versionName` exactly (`v2.0.4` for `"2.0.4"`).
-2. Add `fastlane/metadata/android/{en-US,fr-FR,es-ES}/changelogs/<versionCode>.txt`,
-   each at most 500 bytes.
-3. Strings live in `values/` only; `scripts/check-string-parity.py` checks
-   parity again once a translation is added.
+   match `versionName` exactly (`v2.1.3` for `"2.1.3"`).
+2. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, at most
+   500 bytes.
 
 ```sh
-git tag v2.0.4
-git push origin v2.0.4
+git tag v2.1.3
+git push origin v2.1.3
 ```
 
 The workflow needs the secrets `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
@@ -134,17 +209,18 @@ The workflow needs the secrets `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
 
 | Path | Contents |
 | --- | --- |
-| `app/src/main/java/fr/luteal/app` | Screens, navigation, view models, DI wiring |
-| `app/src/main/java/fr/luteal/core` | Domain model, Room storage, sync, crypto |
+| `app/src/main/java/fr/luteal/app` | Screens, navigation, view models, widgets, notifications, DI wiring |
+| `app/src/main/java/fr/luteal/core` | Domain model, Room storage, sync, crypto, reports |
 | `contract/` | Vendored folicular OpenAPI spec and conformance fixtures |
-| `docs/architecture` | Sync boundary, E2EE design, backend integration |
+| `docs/architecture` | Sync boundary, E2EE design, backend integration, Duo updates |
 | `docs/product` | Feature research, roadmap, and widget behavior |
 | `docs/research` | Cycle research notes and source register |
 | `fastlane/` | F-Droid listing metadata |
+| `scripts/` | Release checks for strings and store metadata |
 
 ## Backend
 
-Sync talks to [folicular](https://github.com/JoeriKaiser/folicular), a Go
+Sync and Duo talk to [folicular](https://github.com/JoeriKaiser/folicular), a Go
 service. It is optional: the app is fully usable without it. The server address
 defaults to the official Luteal service (`BuildConfig.SYNC_BASE_URL`) and can be
 pointed to any self-hosted folicular instance in Settings.

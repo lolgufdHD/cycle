@@ -1,2 +1,0 @@
-- Anneau du cycle sous pilule : indique quand le saignement est probable, au lieu de « Probablement : pilules actives ».
-- Réglages : plus d'espace autour des séparateurs dans Apparence.

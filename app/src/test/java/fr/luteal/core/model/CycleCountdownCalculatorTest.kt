@@ -85,4 +85,29 @@ class CycleCountdownCalculatorTest {
         assertTrue(countdown.isLate)
         assertEquals(41, countdown.dayIndex)
     }
+
+    @Test
+    fun `on the pill the expected bleed follows the learned pause day`() {
+        // Packs from Oct 1: pauses Oct 22-28, Nov 19-25, Dec 17-23.
+        val pill = PillRegimenConfig(isEnabled = true, activeDays = 21, pauseDays = 7, startDate = LocalDate.of(2026, 10, 1))
+        val entries = listOf("2026-10-24", "2026-11-21").map {
+            DailyEntry(date = LocalDate.parse(it), bleedingIntensity = BleedingIntensity.MEDIUM)
+        }
+
+        // Mid-pack: the next pause starts Dec 17, the bleed usually on its day 3.
+        val midPack = CycleCountdownCalculator.evaluate(LocalDate.of(2026, 12, 1), null, emptyList(), entries, null, pill)!!
+        assertEquals(3, midPack.bleedDay)
+        assertEquals(LocalDate.of(2026, 12, 17), midPack.nextStart)
+        assertEquals(LocalDate.of(2026, 12, 19), midPack.expectedBleedDate(hasFlowThisPack = false))
+
+        // Pause day 2 with no bleed yet: still the current pause.
+        val inPause = CycleCountdownCalculator.evaluate(LocalDate.of(2026, 12, 18), null, emptyList(), entries, null, pill)!!
+        assertEquals(LocalDate.of(2026, 12, 19), inPause.expectedBleedDate(hasFlowThisPack = false))
+        // Once it has come, the next pack's.
+        assertEquals(LocalDate.of(2027, 1, 16), inPause.expectedBleedDate(hasFlowThisPack = true))
+
+        // Without enough logged pauses it stays on pause day 1.
+        val fresh = CycleCountdownCalculator.evaluate(LocalDate.of(2026, 12, 1), null, emptyList(), emptyList(), null, pill)!!
+        assertEquals(LocalDate.of(2026, 12, 17), fresh.expectedBleedDate(hasFlowThisPack = false))
+    }
 }

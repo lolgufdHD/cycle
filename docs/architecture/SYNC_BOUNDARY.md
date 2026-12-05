@@ -20,8 +20,10 @@ conflict questions remain open.
 - Sync runs through an on-demand `WorkManager` worker (`app/sync`). There is
   no periodic schedule yet; see `BACKEND_INTEGRATION.md` Milestone 1.
 - Duo is live: invite, accept-by-paste of the full pairing link, per-field
-  grants, revocation, and sealed support messages. The tracker's device
-  composes and seals the projection; the server relays ciphertext only.
+  grants, revocation, a shared countdown and shared journal. The tracker's
+  device composes and seals the projection and republishes it after every
+  relevant change; the server relays ciphertext only. Partner-side refresh is
+  described in `DUO_REALTIME.md`.
 - Local writes succeed without a server. `SyncMode.OFFLINE_LOCAL` is the
   default and the worker is a no-op in it.
 

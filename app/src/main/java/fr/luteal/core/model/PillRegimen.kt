@@ -98,4 +98,70 @@ object PillRegimenCalculator {
         }
         return null
     }
+
+    /**
+     * The first day of the next pill break on or after [from], where the
+     * withdrawal bleed is expected. Null when the regimen is off or has no
+     * pause (continuous use), since there is then no expected bleed.
+     */
+    fun nextPauseStart(config: PillRegimenConfig, from: LocalDate): LocalDate? {
+        if (!config.isEnabled || config.startDate == null) return null
+        val active = config.activeDays.coerceIn(MIN_ACTIVE_DAYS, MAX_ACTIVE_DAYS)
+        val pause = config.pauseDays.coerceIn(MIN_PAUSE_DAYS, MAX_PAUSE_DAYS)
+        if (pause == 0) return null
+        val searchStart = if (from.isBefore(config.startDate)) config.startDate else from
+        for (offset in 0L until (active + pause).toLong()) {
+            val candidate = searchStart.plusDays(offset)
+            val status = evaluate(config, candidate)
+            if (status is PillDayStatus.PauseDay && status.dayOfPause == 1) return candidate
+        }
+        return null
+    }
+
+    /** Pauses with a logged bleed needed before the start day is learned. */
+    const val MIN_OBSERVED_PAUSES = 2
+    private const val MAX_LOOKBACK_PAUSES = 6
+
+    /**
+     * The day of the pause (1-based) on which the withdrawal bleed usually
+     * starts, learned from the last few pauses in which period flow was logged:
+     * the median of the first flow day of each. Null until
+     * [MIN_OBSERVED_PAUSES] pauses have a logged bleed, or when the regimen has
+     * no pause.
+     */
+    fun typicalBleedStartDay(
+        config: PillRegimenConfig,
+        entries: List<DailyEntry>,
+        today: LocalDate
+    ): Int? {
+        val start = config.startDate ?: return null
+        if (!config.isEnabled) return null
+        val active = config.activeDays.coerceIn(MIN_ACTIVE_DAYS, MAX_ACTIVE_DAYS)
+        val pause = config.pauseDays.coerceIn(MIN_PAUSE_DAYS, MAX_PAUSE_DAYS)
+        if (pause == 0) return null
+        val packLength = (active + pause).toLong()
+        val flowDates = entries
+            .filter { it.bleedingIntensity?.isPeriodFlow() == true }
+            .map(DailyEntry::date)
+            .toSet()
+        if (flowDates.isEmpty()) return null
+
+        val observed = mutableListOf<Int>()
+        var pauseStart = start.plusDays(active.toLong())
+        val pauseStarts = mutableListOf<LocalDate>()
+        while (!pauseStart.isAfter(today)) {
+            pauseStarts += pauseStart
+            pauseStart = pauseStart.plusDays(packLength)
+        }
+        for (ps in pauseStarts.asReversed()) {
+            if (observed.size >= MAX_LOOKBACK_PAUSES) break
+            val firstFlowDay = (0 until pause).firstOrNull { offset ->
+                val date = ps.plusDays(offset.toLong())
+                !date.isAfter(today) && date in flowDates
+            } ?: continue
+            observed += firstFlowDay + 1
+        }
+        if (observed.size < MIN_OBSERVED_PAUSES) return null
+        return observed.sorted()[(observed.size - 1) / 2]
+    }
 }

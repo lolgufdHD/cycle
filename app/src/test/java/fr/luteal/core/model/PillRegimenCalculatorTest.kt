@@ -249,4 +249,47 @@ class PillRegimenCalculatorTest {
         assertFalse(status2.isTakenToday)
         assertTrue(status3.isTakenToday)
     }
+
+    @Test
+    fun `nextPauseStart finds the first pause day on or after the date`() {
+        val config = PillRegimenConfig(isEnabled = true, activeDays = 21, pauseDays = 7, startDate = startDate)
+        // Before the pack starts and during the first pack: pause of pack 1.
+        assertEquals(startDate.plusDays(21), PillRegimenCalculator.nextPauseStart(config, startDate.minusDays(5)))
+        assertEquals(startDate.plusDays(21), PillRegimenCalculator.nextPauseStart(config, startDate.plusDays(21)))
+        // Mid-pause: the pause of the next pack.
+        assertEquals(startDate.plusDays(49), PillRegimenCalculator.nextPauseStart(config, startDate.plusDays(23)))
+    }
+
+    @Test
+    fun `nextPauseStart is null for continuous use or when disabled`() {
+        val continuous = PillRegimenConfig(isEnabled = true, activeDays = 28, pauseDays = 0, startDate = startDate)
+        assertNull(PillRegimenCalculator.nextPauseStart(continuous, startDate))
+        val off = PillRegimenConfig(isEnabled = false, activeDays = 21, pauseDays = 7, startDate = startDate)
+        assertNull(PillRegimenCalculator.nextPauseStart(off, startDate))
+    }
+
+    @Test
+    fun `typicalBleedStartDay needs two pauses with logged flow and takes the median`() {
+        val config = PillRegimenConfig(isEnabled = true, activeDays = 21, pauseDays = 7, startDate = startDate)
+        // Pauses: Oct 22-28, Nov 19-25, Dec 17-23.
+        fun flow(vararg dates: String) = dates.map {
+            DailyEntry(date = LocalDate.parse(it), bleedingIntensity = BleedingIntensity.LIGHT)
+        }
+        val today = LocalDate.of(2026, 12, 30)
+
+        assertNull(PillRegimenCalculator.typicalBleedStartDay(config, flow("2026-10-24"), today))
+        // Spotting does not count as a bleed.
+        val withSpotting = flow("2026-10-24") +
+            DailyEntry(date = LocalDate.parse("2026-11-20"), bleedingIntensity = BleedingIntensity.SPOTTING)
+        assertNull(PillRegimenCalculator.typicalBleedStartDay(config, withSpotting, today))
+        // Starts on pause days 3, 2 and 4 -> median 3.
+        assertEquals(
+            3,
+            PillRegimenCalculator.typicalBleedStartDay(
+                config,
+                flow("2026-10-24", "2026-10-25", "2026-11-20", "2026-12-20"),
+                today
+            )
+        )
+    }
 }

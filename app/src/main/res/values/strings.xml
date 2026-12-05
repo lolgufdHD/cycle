@@ -653,13 +653,13 @@
     <string name="settings_notif_daily_desc">Automatic evening reminder, skipped if you already logged today.</string>
     <string name="settings_notif_time_label">Reminder time: %1$s</string>
     <string name="settings_notif_window_title">Estimated window alert</string>
-    <string name="settings_notif_window_desc">Alert approaching your estimated next-period window.</string>
+    <string name="settings_notif_window_desc">Alert approaching your estimated next-period window. With pill tracking on, before the next pill break.</string>
     <string name="settings_notif_lead_label">Advance notice:</string>
     <string name="settings_notif_lead_1d">1 day before</string>
     <string name="settings_notif_lead_2d">2 days before</string>
     <string name="settings_notif_lead_3d">3 days before</string>
     <string name="settings_notif_late_title">Extended cycle prompt</string>
-    <string name="settings_notif_late_desc">Discreet prompt when cycle extends past the estimated window.</string>
+    <string name="settings_notif_late_desc">Discreet prompt when cycle extends past the estimated window. Not used with pill tracking on.</string>
     <string name="settings_notif_visibility_title">Notification visibility</string>
     <string name="settings_notif_visibility_concealed">Concealed (recommended)</string>
     <string name="settings_notif_visibility_concealed_desc">Neutral copy revealing no health information.</string>
@@ -834,6 +834,8 @@
     <string name="estimate_window_subhead">Likely window: %1$s - %2$s</string>
     <string name="calendar_legend_estimated_period_target">Estimated period (target day)</string>
     <string name="widget_estimate_target">Around %1$s</string>
+    <string name="widget_pill_break_from">Pill break from %1$s</string>
+    <string name="widget_pill_break_day">Pill break, day %1$d of %2$d</string>
     <string name="widget_estimate_target_with_range">Around %1$s (%2$s - %3$s)</string>
     <string name="calendar_legend_toggle">Phases and observations legend</string>
     <string name="calendar_legend_phase_menstrual">Menstrual phase (recorded period)</string>

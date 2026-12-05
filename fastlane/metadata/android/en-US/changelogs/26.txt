@@ -1,0 +1,4 @@
+- With the pill, the app learns on which pause day your bleed usually starts (after two logged pauses) and marks that day in the calendar and on the ring, also for your Duo partner.
+- Widget with the pill: shows the next pill break.
+- Reminders with the pill: the window alert comes before the pill break; the late-cycle prompt is off.
+- README and docs updated; app is English only.

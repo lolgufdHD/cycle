@@ -9,17 +9,18 @@ on conflict the client adopts the server's resolved state.
 **Authority note.** With end-to-end encryption shipped, content validation and
 computed estimates moved to the client: a server that cannot read payloads
 cannot validate or compute them. Routing metadata and conflict ordering stay
-server-side. See `E2EE_DESIGN.md` §7 and `AGENTS.md` §4.
+server-side. See `E2EE_DESIGN.md` §7.
 
 **Current state:** a multi-entity E2EE sync engine is live and was verified on
 a real device (register → push → pull round-trip, tombstones, conflict
 adoption, device-token reuse). Synced types: `cycle`, `bleeding_observation`
 (fanned out of cycles and of daily entries), `daily_entry`, `symptom_log`.
 Duo is live end to end (invite, accept-by-paste, per-field grants, revocation,
-sealed support thread). Build gating, Keystore credentials, the OkHttp
-transport, an on-demand `WorkManager` sync, and the account-code surface in
-Settings are in place; see `AGENTS.md` §5 for how to run against a local
-server. The milestones below are the remaining work.
+shared countdown and journal; the sealed support thread was removed in 2.0.4).
+Build gating, Keystore credentials, the OkHttp transport, an on-demand
+`WorkManager` sync, and the recovery-code surface in Settings are in place;
+debug builds allow cleartext to a local server. The milestones below are the
+remaining work.
 
 ## Foundation
 
@@ -88,7 +89,7 @@ lifecycle.
 | (none yet)                    | `medication_log`                           | not built   | New: medication + contraception context. Needs Room entity + UI. |
 | `UserProfileEntity`           | `account` + `device` + `account_settings`  | partial     | `role`/`syncMode` are client-local; `life_stage`/`tracking_focus` map to settings. `PATCH /v1/me` is not yet called: account settings do not round-trip yet. |
 | `DisorderConfigEntity`        | `account_settings.tracking_focus`          | partial     | `pms`/`pmdd`/`endometriosis`/`pcos`/`custom` are the focus values; never diagnoses. |
-| `CouplePairing` / `DuoSharingPreferences` | `duo_links` / `duo_grants`     | shipped     | Per-field grants (`cycle_day`/`period_estimate`/`mood`/`energy`/`support_requests`), enforced client-side before sealing. |
+| `CouplePairing` / `DuoSharingPreferences` | `duo_links` / `duo_grants`     | shipped     | Per-field grants (`cycle_day`/`period_estimate`/`mood`/`energy`, plus pill status, countdown and shared-journal fields carried in the sealed projection), enforced client-side before sealing. A leftover `support_requests` grant is withdrawn automatically. |
 
 ### Envelope
 
@@ -146,14 +147,14 @@ silent loss; offline edits sync when connectivity returns.
   alone (`addDevice`), resets the pull cursor to zero, and syncs the full
   history. Verified end to end (`E2eRoundTripTest`).
 - [x] **Production sync settings:** the `SyncMode` flow (off by default),
-  invite-code entry, connection status, and last-sync state ship in Settings
-  in all builds; the local base-URL editor and demo-data tools stay
+  invite-code entry, connection status, last-sync state and the server
+  address ship in Settings in all builds; the demo-data tools stay
   debug-gated.
-- [ ] **Truthful copy:** `sync_transport_notice` still says the server cannot
-  read the data. Registration mints the account code, and `addDevice` sends
-  it back. Correct the claim as listed in `docs/architecture/OPEN_WORK.md`.
-- [ ] **First-run account-code moment:** show the code with a confirmation
-  step when an account is created, not only retroactively in Settings.
+- [x] **Truthful copy:** `sync_transport_notice` now says the server created
+  a `v1` account code and may have seen it; `sync_transport_notice_v2` covers
+  operator-blind `v2` accounts.
+- [x] **First-run recovery-code moment:** registration shows the recovery code
+  and requires confirming it was saved.
 
 ## Milestone 3, Duo client
 
@@ -165,8 +166,11 @@ silent loss; offline edits sync when connectivity returns.
   is never sealed into the projection, so the server never receives it.
 - [x] **Partner home:** built on `GET /v1/duo/view` (sealed projection), not
   a clone of the tracker, with no-data and key-missing states.
-- [x] **Support thread and revocation:** sealed support requests with ack,
-  link revocation, and widget-cache clearing on revoke.
+- [x] **Revocation:** link revocation and widget-cache clearing on revoke.
+  (Sealed support requests with ack shipped and were removed in 2.0.4.)
+- [~] **Near-realtime updates:** the tracker publishes on every change; the
+  partner polls while the app is open and is ready for a server event stream
+  that folicular does not offer yet. See `DUO_REALTIME.md`.
 - [ ] **QR pairing:** scan flow (CameraX/ML Kit) as an alternative to paste.
 - [ ] **Deep links:** decide https App Link vs `luteal://` scheme for the
   pairing URL (the server's `FOLICULAR_PAIRING_BASE_URL` must match); today
@@ -179,15 +183,13 @@ silent loss; offline edits sync when connectivity returns.
 
 Required before widening the invite rollout:
 
-- [ ] Threat model and key lifecycle (`E2EE_DESIGN.md`). The live round trip
-  and the no-plaintext database check are interoperability evidence. They do
-  not show that the operator never held the account code. See
-  `docs/architecture/OPEN_WORK.md`.
+- [~] Threat model and key lifecycle (`E2EE_DESIGN.md`). New `v2` accounts
+  create the recovery code on device; `v1` accounts, whose code the server
+  issued, stay readable by the operator until they upgrade.
 - [ ] Deterministic convergence tests beyond cycles (Milestone 1).
 - [x] Conformance fixtures shared with folicular (`contract/conformance`,
   decoded by `ConformanceFixturesTest`; the server's `internal/contract` test
   proves the same bodies).
-- [ ] UI copy does not claim more than the transport establishes. The
-  E2EE claim in `sync_transport_notice` landed after a live round trip, and
-  it still says the server cannot read the data. See
-  `docs/architecture/OPEN_WORK.md`.
+- [x] UI copy does not claim more than the transport establishes: the `v1`
+  notice says the operator may have seen the code; only the `v2` notice says
+  the operator cannot read the data.

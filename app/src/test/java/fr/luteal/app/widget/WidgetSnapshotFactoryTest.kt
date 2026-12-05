@@ -128,4 +128,36 @@ class WidgetSnapshotFactoryTest {
         status = DuoCycleProjectionStatus.ACTIVE,
         refreshedAt = refreshedAt
     )
+
+    @Test
+    fun `on the pill the widget names the next pill break`() {
+        val prefs = readyPreferences.copy(
+            isPillRegimenEnabled = true,
+            pillActiveDays = 21,
+            pillPauseDays = 7,
+            pillStartDate = "2026-07-10"
+        )
+        val snapshot = factory.personal(listOf(Cycle("current", LocalDate.parse("2026-07-12"))), prefs, false, today)
+        val result = snapshot as PersonalWidgetSnapshot.Available
+        assertEquals(PillBreakSummary(nextStart = LocalDate.parse("2026-07-31"), pauseDays = 7), result.pillBreak)
+    }
+
+    @Test
+    fun `during the pill break the widget shows the day of the break`() {
+        val prefs = readyPreferences.copy(
+            isPillRegimenEnabled = true,
+            pillActiveDays = 21,
+            pillPauseDays = 7,
+            pillStartDate = "2026-06-27"
+        )
+        // Jun 27 + 21 = Jul 18 is pause day 1, so Jul 20 is day 3.
+        val result = factory.personal(emptyList(), prefs, false, today) as PersonalWidgetSnapshot.NoCurrentCycle
+        assertEquals(PillBreakSummary(nextStart = null, dayOfPause = 3, pauseDays = 7), result.pillBreak)
+    }
+
+    @Test
+    fun `without pill tracking the widget keeps the history estimate`() {
+        val result = factory.personal(emptyList(), readyPreferences, false, today) as PersonalWidgetSnapshot.NoCurrentCycle
+        assertNull(result.pillBreak)
+    }
 }

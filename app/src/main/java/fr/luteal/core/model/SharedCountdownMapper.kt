@@ -26,7 +26,8 @@ object SharedCountdownMapper {
             },
             estimatedDays = ring.estimatedDays.sorted(),
             windowStart = ring.estimateWindow?.start?.toString(),
-            windowEnd = ring.estimateWindow?.endInclusive?.toString()
+            windowEnd = ring.estimateWindow?.endInclusive?.toString(),
+            bleedDay = countdown.bleedDay
         )
     }
 
@@ -73,7 +74,8 @@ object SharedCountdownMapper {
                 dayIndex = day,
                 nextStart = anchor.plusDays(length.toLong()),
                 basis = basis,
-                segments = segments
+                segments = segments,
+                bleedDay = shared.bleedDay.coerceIn(1, length)
             ),
             flowByDay = flow.filterKeys { it in 1..day },
             estimatedDays = estimated.filter { it > day }.toSet(),

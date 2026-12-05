@@ -155,7 +155,8 @@ private fun PersonalStandardContent(snapshot: PersonalWidgetSnapshot) {
         )
         is PersonalWidgetSnapshot.NoCurrentCycle -> WidgetMessage(
             context.getString(R.string.widget_no_cycle_title),
-            estimateSummary(snapshot.estimateResult, snapshot.today, shortRange = true)
+            snapshot.pillBreak?.let { pillBreakSummary(it) }
+                ?: estimateSummary(snapshot.estimateResult, snapshot.today, shortRange = true)
         )
         PersonalWidgetSnapshot.ReadFailure -> WidgetMessage(
             context.getString(R.string.widget_unavailable_title),
@@ -174,7 +175,8 @@ private fun PersonalStandardContent(snapshot: PersonalWidgetSnapshot) {
             )
             Spacer(GlanceModifier.height(4.dp))
             Text(
-                text = estimateSummary(snapshot.estimateResult, snapshot.today, shortRange = true),
+                text = snapshot.pillBreak?.let { pillBreakSummary(it) }
+                    ?: estimateSummary(snapshot.estimateResult, snapshot.today, shortRange = true),
                 style = WidgetTheme.estimateText,
                 maxLines = 2
             )
@@ -208,7 +210,7 @@ private fun PersonalWideContent(snapshot: PersonalWidgetSnapshot, expanded: Bool
                 style = WidgetTheme.labelText
             )
             Text(
-                text = estimateSummary(
+                text = snapshot.pillBreak?.let { pillBreakSummary(it) } ?: estimateSummary(
                     snapshot.estimateResult,
                     snapshot.today,
                     shortRange = true
@@ -257,6 +259,20 @@ private fun WidgetMessage(title: String, body: String) {
     Text(text = title, style = WidgetTheme.titleText, maxLines = 2)
     Spacer(GlanceModifier.height(4.dp))
     Text(text = body, style = WidgetTheme.supportingText, maxLines = 3)
+}
+
+@Composable
+private fun pillBreakSummary(pillBreak: fr.luteal.app.widget.PillBreakSummary): String {
+    val context = LocalContext.current
+    val locale = context.resources.configuration.locales[0]
+    return if (pillBreak.dayOfPause != null) {
+        context.getString(R.string.widget_pill_break_day, pillBreak.dayOfPause, pillBreak.pauseDays)
+    } else {
+        context.getString(
+            R.string.widget_pill_break_from,
+            LocalizedDateFormatter.formatShortDate(pillBreak.nextStart ?: return "", locale)
+        )
+    }
 }
 
 @Composable

@@ -223,10 +223,10 @@ server flag.
 
 ## 7. Backend authority is inverted
 
-`luteal/AGENTS.md` §4 records this split: the backend owns the transport
-contract and routing; content validation and estimates live on the client.
-The server stores ciphertext, but it has seen the account code, so this is
-not operator-blind encryption. See `docs/architecture/OPEN_WORK.md`.
+The backend owns the transport contract and routing; content validation and
+estimates live on the client. The server stores ciphertext. For `v1` accounts
+it issued the account code, so those are not operator-blind until they
+upgrade; `v2` accounts are (see the status note at the top).
 
 | Concern | Before | After |
 |---|---|---|
@@ -285,10 +285,10 @@ at each step. Kept as a record of what changed and why.
    `EncryptedSyncCredentialStore`.
 5. **Duo.** Implemented as §5 describes, the link key travels in the pairing
    URL fragment rather than via X25519 identity keys, which the server could
-   have substituted. Client-composed sealed `DuoView`, device-enforced grants,
-   sealed support thread.
+   have substituted. Client-composed sealed `DuoView` and device-enforced
+   grants. (A sealed support thread shipped here and was removed in 2.0.4.)
 6. **Docs and copy.** `sync_transport_notice` states end-to-end encryption
-   after step 4 landed; both `AGENTS.md` files, `SYNC_BOUNDARY.md`, and
+   after step 4 landed; `SYNC_BOUNDARY.md` and
    `BACKEND_INTEGRATION.md` describe the inverted authority model. The
    safety-number screen was dropped with the design change in step 5: the
    pairing link *is* the out-of-band channel.

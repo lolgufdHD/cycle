@@ -14,14 +14,12 @@ fastlane/metadata/android/<locale>/
     changelogs/<versionCode>.txt  under 500 characters
 ```
 
-`en-US` and `fr-FR` are both present. French is the app's own default
-language; English is carried so the listing is readable on the default
-F-Droid index.
+Only `en-US` is present, matching the app, which ships in English only.
 
 ## Screenshots
 
 `images/phoneScreenshots/` contains phone screenshots (`1_today.png` through
-`4_duo.png`) for both `en-US` and `fr-FR`, captured in portrait (1080x2410).
+`4_duo.png`), captured in portrait (1080x2410).
 
 To refresh them from a real device or emulator running the release build:
 
@@ -38,8 +36,9 @@ The current set shows:
 4. The Duo sharing toggles (`4_duo.png`)
 
 Always use demo data rather than real tracking history when capturing screenshots.
-Take the French set with the device language set to French, and the English set
-with it set to English.
+The current set predates 2.1: `3_journal.png` still shows the Journal view tabs
+(Timeline, Variability, Thermal) that were removed. Retake the set before the next
+store update.
 
 ## Regenerating the icon
 

@@ -1,1 +1,0 @@
-- Diario con la píldora: el sangrado previsto cubre ahora la pausa, no una ventana de dos semanas basada en ciclos anteriores.

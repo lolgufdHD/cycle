@@ -525,4 +525,34 @@ class MonthCalendarProjectionTest {
         assertTrue(days.getValue(LocalDate.of(2026, 9, 25)).isEstimatedPeriodWindow)
         assertFalse(days.getValue(LocalDate.of(2026, 9, 26)).isEstimatedPeriodWindow)
     }
+
+    @Test
+    fun onThePillTheTargetIsThePauseDayTheBleedUsuallyStarts() {
+        // Packs from Jun 6: pauses Jun 27-Jul 3, Jul 25-31, Aug 22-28.
+        val pillConfig = PillRegimenConfig(
+            isEnabled = true,
+            activeDays = 21,
+            pauseDays = 7,
+            startDate = LocalDate.of(2026, 6, 6)
+        )
+        // In both past pauses the bleed started on pause day 2, for two days.
+        val entries = listOf(
+            LocalDate.of(2026, 6, 28), LocalDate.of(2026, 6, 29),
+            LocalDate.of(2026, 7, 26), LocalDate.of(2026, 7, 27)
+        ).map { DailyEntry(date = it, bleedingIntensity = BleedingIntensity.MEDIUM) }
+
+        val days = MonthCalendarProjectionCalculator.project(
+            targetMonth = YearMonth.of(2026, 8),
+            today = LocalDate.of(2026, 8, 15),
+            cycles = emptyList(),
+            entries = entries,
+            estimateResult = CycleEstimateResult.NeedsMoreHistory,
+            pillRegimenConfig = pillConfig
+        ).weeks.flatten().filter { it.isCurrentMonth }.associateBy { it.date }
+
+        assertFalse(days.getValue(LocalDate.of(2026, 8, 22)).isEstimatedPeriodTarget)
+        assertTrue(days.getValue(LocalDate.of(2026, 8, 22)).isEstimatedPeriodWindow)
+        assertTrue(days.getValue(LocalDate.of(2026, 8, 23)).isEstimatedPeriodTarget)
+        assertEquals(1, days.values.count { it.isEstimatedPeriodTarget })
+    }
 }

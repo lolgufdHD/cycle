@@ -113,7 +113,9 @@ data class SharedCountdown(
     @SerialName("flow") val flow: List<SharedRingFlow> = emptyList(),
     @SerialName("estimated_days") val estimatedDays: List<Int> = emptyList(),
     @SerialName("window_start") val windowStart: String? = null,
-    @SerialName("window_end") val windowEnd: String? = null
+    @SerialName("window_end") val windowEnd: String? = null,
+    /** Pill pack only: pause day the bleed usually starts on. Absent from older trackers. */
+    @SerialName("bleed_day") val bleedDay: Int = 1
 )
 
 @Serializable

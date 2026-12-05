@@ -59,6 +59,25 @@ class NotificationScheduler @Inject constructor(
             return earliestDate.minusDays(leadDays.toLong()).atTime(9, 0)
         }
 
+        /**
+         * On the pill the bleed follows the pack: the window alert goes off
+         * [leadDays] before the next pill break whose alert time is still ahead.
+         */
+        fun calculatePillBreakWindowTarget(
+            config: PillRegimenConfig,
+            leadDays: Int,
+            now: LocalDateTime
+        ): LocalDateTime? {
+            var from = now.toLocalDate()
+            repeat(2) {
+                val pauseStart = PillRegimenCalculator.nextPauseStart(config, from) ?: return null
+                val target = calculatePeriodWindowTarget(pauseStart, leadDays)
+                if (target.isAfter(now)) return target
+                from = pauseStart.plusDays(1)
+            }
+            return null
+        }
+
         fun calculateLateCycleTarget(latestDate: LocalDate, graceDays: Int): LocalDateTime {
             return latestDate.plusDays(graceDays.toLong()).atTime(10, 0)
         }
@@ -147,14 +166,28 @@ class NotificationScheduler @Inject constructor(
                 declaredContexts = prefs.declaredContexts
             )
 
-            if (prefs.isPeriodWindowEnabled && estimateResult is CycleEstimateResult.Available) {
+            // On the pill the expected bleed is the pill break, not a window
+            // derived from past cycles, and a cycle cannot run "late".
+            val onPill = prefs.isPillRegimenEnabled && prefs.pillRegimenConfig.startDate != null
+            if (prefs.isPeriodWindowEnabled && onPill) {
+                val target = calculatePillBreakWindowTarget(
+                    prefs.pillRegimenConfig,
+                    prefs.periodWindowLeadDays,
+                    now
+                )
+                if (target != null) {
+                    setAlarm(NotificationType.PERIOD_WINDOW, target)
+                } else {
+                    cancelAlarm(NotificationType.PERIOD_WINDOW)
+                }
+            } else if (prefs.isPeriodWindowEnabled && estimateResult is CycleEstimateResult.Available) {
                 schedulePeriodWindow(estimateResult.estimate.earliestDate, prefs.periodWindowLeadDays, now)
             } else {
                 cancelAlarm(NotificationType.PERIOD_WINDOW)
             }
 
             // Late Cycle Check-in
-            if (prefs.isLateCycleEnabled && estimateResult is CycleEstimateResult.Available) {
+            if (prefs.isLateCycleEnabled && !onPill && estimateResult is CycleEstimateResult.Available) {
                 scheduleLateCycle(estimateResult.estimate.latestDate, prefs.lateCycleGraceDays, now)
             } else {
                 cancelAlarm(NotificationType.LATE_CYCLE)

@@ -41,10 +41,30 @@ data class CycleCountdown(
     val dayIndex: Int,
     val nextStart: LocalDate,
     val basis: CountdownBasis,
-    val segments: List<CountdownSegment>
+    val segments: List<CountdownSegment>,
+    /**
+     * Pill pack only: the pause day (1-based) the withdrawal bleed usually
+     * starts on, learned from logged flow; 1 until there is enough of it.
+     */
+    val bleedDay: Int = 1
 ) {
     val daysUntilNext: Int get() = length - dayIndex + 1
     val isLate: Boolean get() = dayIndex > length
+
+    /**
+     * When the next bleed is likely. On the pill that is [bleedDay] of the
+     * current pause while it has not come yet ([hasFlowThisPack] false),
+     * otherwise of the next pause; without the pill it is [nextStart].
+     */
+    fun expectedBleedDate(hasFlowThisPack: Boolean): LocalDate {
+        if (basis != CountdownBasis.PILL_PACK) return nextStart
+        val offset = (bleedDay - 1).toLong()
+        return if (dayIndex <= bleedDay && !hasFlowThisPack) {
+            anchor.plusDays(offset)
+        } else {
+            nextStart.plusDays(offset)
+        }
+    }
 
     fun phaseOn(day: Int): CountdownPhase? = segments.firstOrNull { day in it.firstDay..it.lastDay }?.phase
 }
@@ -116,7 +136,7 @@ object CycleCountdownCalculator {
         pillConfig: PillRegimenConfig
     ): CycleCountdown? {
         if (PillRegimenCalculator.evaluate(pillConfig, today) !is PillDayStatus.Disabled) {
-            pillCountdown(today, pillConfig)?.let { return it }
+            pillCountdown(today, pillConfig, entries)?.let { return it }
         }
         return naturalCountdown(today, currentCycle, cycles, entries, estimate)
     }
@@ -126,7 +146,11 @@ object CycleCountdownCalculator {
      * expected) to the next one. Before the first pause, the ring starts at
      * the pause the first pack would have had.
      */
-    private fun pillCountdown(today: LocalDate, config: PillRegimenConfig): CycleCountdown? {
+    private fun pillCountdown(
+        today: LocalDate,
+        config: PillRegimenConfig,
+        entries: List<DailyEntry>
+    ): CycleCountdown? {
         val start = config.startDate ?: return null
         val active = config.activeDays.coerceIn(PillRegimenCalculator.MIN_ACTIVE_DAYS, PillRegimenCalculator.MAX_ACTIVE_DAYS)
         val pause = config.pauseDays.coerceIn(PillRegimenCalculator.MIN_PAUSE_DAYS, PillRegimenCalculator.MAX_PAUSE_DAYS)
@@ -148,7 +172,9 @@ object CycleCountdownCalculator {
             segments = listOf(
                 CountdownSegment(CountdownPhase.BLEED, 1, pause),
                 CountdownSegment(CountdownPhase.PILL_ACTIVE, pause + 1, packLength)
-            )
+            ),
+            bleedDay = (PillRegimenCalculator.typicalBleedStartDay(config, entries, today) ?: 1)
+                .coerceIn(1, pause)
         )
     }
 

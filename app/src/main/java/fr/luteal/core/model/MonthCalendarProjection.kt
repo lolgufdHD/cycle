@@ -76,6 +76,13 @@ object MonthCalendarProjectionCalculator {
         var hasEstimateInMonth = false
 
         val isPillRegimenActive = pillRegimenConfig.isEnabled && pillRegimenConfig.startDate != null
+        // The pause day the bleed usually starts on, learned from logged flow
+        // in past pauses; the first pause day until there is enough of it.
+        val pillBleedDay = if (isPillRegimenActive) {
+            PillRegimenCalculator.typicalBleedStartDay(pillRegimenConfig, entries, today) ?: 1
+        } else {
+            1
+        }
 
         var cur = gridStart
         while (!cur.isAfter(gridEnd)) {
@@ -103,12 +110,13 @@ object MonthCalendarProjectionCalculator {
             val pillStatus = PillRegimenCalculator.evaluate(pillRegimenConfig, cur)
             // On the pill the bleed follows the pack, not the cycle history:
             // the withdrawal bleed is expected in the pause, starting on its
-            // first day. The history-based window (often two weeks wide) would
-            // be wrong here, so it applies only to days before the pack.
+            // usual start day (see pillBleedDay). The history-based window
+            // (often two weeks wide) would be wrong here, so it applies only
+            // to days before the pack.
             val isOnPill = isPillRegimenActive && !cur.isBefore(pillRegimenConfig.startDate)
             val pauseDay = (pillStatus as? PillDayStatus.PauseDay)?.dayOfPause
             val isEstimatedTarget = !hasPeriod && isFutureOrToday && if (isOnPill) {
-                pauseDay == 1
+                pauseDay == pillBleedDay
             } else {
                 estimateRange != null && cur in estimateRange && cur == centralDate
             }

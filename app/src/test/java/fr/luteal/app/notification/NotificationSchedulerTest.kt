@@ -173,4 +173,28 @@ class NotificationSchedulerTest {
         val target = NotificationScheduler.calculateDuoPartnerPillReminderTarget(sharedTakenToday, now)
         assertEquals(LocalDateTime.of(2026, 10, 29, 20, 15), target)
     }
+
+    @Test
+    fun `on the pill the window alert precedes the next pill break`() {
+        val config = PillRegimenConfig(
+            isEnabled = true, activeDays = 21, pauseDays = 7, startDate = LocalDate.of(2026, 10, 1)
+        )
+        // Pause starts Oct 22; two days' lead -> Oct 20 at 9:00.
+        val target = NotificationScheduler.calculatePillBreakWindowTarget(
+            config, leadDays = 2, now = LocalDateTime.of(2026, 10, 5, 12, 0)
+        )
+        assertEquals(LocalDateTime.of(2026, 10, 20, 9, 0), target)
+    }
+
+    @Test
+    fun `on the pill a passed alert moves on to the following break`() {
+        val config = PillRegimenConfig(
+            isEnabled = true, activeDays = 21, pauseDays = 7, startDate = LocalDate.of(2026, 10, 1)
+        )
+        // Oct 21: the alert for the Oct 22 break has passed; next break Nov 19.
+        val target = NotificationScheduler.calculatePillBreakWindowTarget(
+            config, leadDays = 2, now = LocalDateTime.of(2026, 10, 21, 12, 0)
+        )
+        assertEquals(LocalDateTime.of(2026, 11, 17, 9, 0), target)
+    }
 }

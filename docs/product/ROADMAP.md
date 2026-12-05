@@ -1,10 +1,11 @@
 # Delivery Roadmap
 
-Status snapshot, 2026-08.
+Status snapshot, 2026-12 (app 2.1.2).
 
 The backend shipped ahead of this plan: end-to-end encrypted sync and Duo are
 live against folicular while several offline-product milestones are still
 open. The milestones below are annotated with what actually landed.
+`[x]` done, `[~]` partial, `[ ]` open, `[-]` shipped and later removed.
 `BACKEND_INTEGRATION.md` carries the remaining sync work; this file tracks the
 offline product.
 
@@ -13,11 +14,10 @@ offline product.
 Status: done, with two verification items open.
 
 - [x] Confirm product positioning and anti-references
-- [x] Establish `PRODUCT.md` and `DESIGN.md`
 - [x] Replace cosmic prototype palette and components
 - [x] Follow system light and dark theme
 - [x] Network permissions (removed pre-backend, then reintroduced with the
-  shipped sync; see `AGENTS.md` §5)
+  shipped sync)
 - [x] Disable Android cloud backup
 - [x] Add normalized daily-entry persistence
 - [x] Add a range-based cycle estimate with unit tests
@@ -35,7 +35,9 @@ Status: done, with two verification items open.
 
 Status: mostly shipped.
 
-- [x] First-run onboarding for tracker and partner roles
+- [x] First-run onboarding for tracker and partner roles, and a role switch
+  in Settings (the partner role hides Today and shows only the partner's
+  calendar in the Journal)
 - [x] Historical cycle-start entry, editing, and deletion (backfill entry,
   editing start date, and deletion with interval reconciliation all ship)
 - [x] Full calendar with recorded and estimated legends (interactive month
@@ -44,8 +46,9 @@ Status: mostly shipped.
   basal body temperature, cervical fluid, and rapid tests
 - [ ] Custom symptoms and favorites (the sync-side catalog adopter exists;
   no UI creates custom symptoms)
-- [x] Cycle-history review and transparent estimate explanation: history,
-  variability visualizer, and estimate inputs (cycle count, variability)
+- [x] Cycle-history review and transparent estimate explanation: estimate
+  basis on Today and "your cycles at a glance" (the separate variability
+  view was removed in 2.1)
 - [ ] Undo behavior for entry deletion
 - [~] Empty, loading, persistence-error, and large-data states: empty and
   error states are tested; loading and large-data coverage is partial
@@ -71,13 +74,18 @@ account.
 
 ## Milestone 4: Insight without claims
 
-Status: done.
+Status: partly withdrawn. 2.1 reduced the Journal to the calendar, removing the
+timeline, variability, temperature and pattern views.
 
-- [x] Cycle-length range history (LongitudinalCycleStatsCalculator & CycleVariabilityVisualizer)
-- [x] Bleeding and observation timelines (Journal calendar & ClinicalReportAggregator)
+- [x] Cycle-length range history (`LongitudinalCycleStatsCalculator`; shown in
+  the clinical report since the Journal views were removed in 2.1)
+- [x] Bleeding and observation history (Journal calendar & `ClinicalReportAggregator`)
 - [x] Missing-data-aware summaries
-- [x] Neutral co-occurrence views with no causal language
-- [x] User-controlled excluded cycles or dates (Cycle exclusion with reasons)
+- [-] Neutral co-occurrence views with no causal language (the pattern view
+  shipped and was removed in 2.1)
+- [~] User-controlled excluded cycles (exclusions are stored, respected by the
+  estimate and shown in the report, but the control lived in the variability
+  view removed in 2.1 and has no new place yet)
 - [x] Exportable summary for personal use (Clinical consultation report PDF & HTML)
 
 Exit criterion: every insight can explain which recorded data it uses and
@@ -85,12 +93,17 @@ never presents a diagnosis or certainty.
 
 ## Milestone 5: Duo product completion
 
-Status: done.
+Status: mostly done.
 
 - [x] Tracker permission-management flow (per-field grants, enforced
   client-side before sealing)
 - [x] Partner onboarding and dedicated home
-- [x] User-authored support preferences (sealed support requests with ack)
+- [-] User-authored support preferences: sealed support requests shipped and
+  were removed again in 2.0.4
+- [x] Shared countdown ring, shared journal calendar and pill status
+- [~] Near-realtime updates: the tracker publishes on every change and the
+  partner polls every 15 s while the app is open; the live stream needs
+  `GET /v1/duo/events` on the server (`docs/architecture/DUO_REALTIME.md`)
 - [x] Permission change and revocation states
 - [x] No-data, stale-data, offline, and removed-relationship states (no-data,
   key-missing, and cached projection with freshness badge)
@@ -113,7 +126,7 @@ Status: done.
 - [x] Write protocol conformance fixtures shared with the Go service
   (`contract/conformance`, mirrored server-side)
 - [x] Review the network-permission build strategy (unconditional manifest
-  permissions + `SyncMode` gating; see `AGENTS.md` §5)
+  permissions + `SyncMode` gating)
 
 Exit criterion: the Go implementation follows an approved contract rather
 than forcing Android domain changes.
