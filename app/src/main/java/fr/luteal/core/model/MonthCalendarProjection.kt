@@ -100,8 +100,23 @@ object MonthCalendarProjectionCalculator {
 
             // Estimate applies only to future/today dates that don't have actual recorded period
             val isFutureOrToday = !cur.isBefore(today)
-            val isEstimatedTarget = !hasPeriod && isFutureOrToday && estimateRange != null && cur in estimateRange && cur == centralDate
-            val isEstimatedWindow = !hasPeriod && isFutureOrToday && !isEstimatedTarget && estimateRange != null && cur in estimateRange
+            val pillStatus = PillRegimenCalculator.evaluate(pillRegimenConfig, cur)
+            // On the pill the bleed follows the pack, not the cycle history:
+            // the withdrawal bleed is expected in the pause, starting on its
+            // first day. The history-based window (often two weeks wide) would
+            // be wrong here, so it applies only to days before the pack.
+            val isOnPill = isPillRegimenActive && !cur.isBefore(pillRegimenConfig.startDate)
+            val pauseDay = (pillStatus as? PillDayStatus.PauseDay)?.dayOfPause
+            val isEstimatedTarget = !hasPeriod && isFutureOrToday && if (isOnPill) {
+                pauseDay == 1
+            } else {
+                estimateRange != null && cur in estimateRange && cur == centralDate
+            }
+            val isEstimatedWindow = !hasPeriod && isFutureOrToday && !isEstimatedTarget && if (isOnPill) {
+                pauseDay != null
+            } else {
+                estimateRange != null && cur in estimateRange
+            }
 
             if (isCurrentMonth && (isEstimatedTarget || isEstimatedWindow)) {
                 hasEstimateInMonth = true
@@ -202,7 +217,6 @@ object MonthCalendarProjectionCalculator {
             val bbtCelsius = bm?.bbt?.valueCelsius
             val hasCervicalFluid = bm?.cervicalFluid != null
             val hasPositiveLh = bm?.rapidTests?.lhTest == LhTestResult.PEAK_POSITIVE
-            val pillStatus = PillRegimenCalculator.evaluate(pillRegimenConfig, cur)
 
             days.add(
                 CalendarDayProjection(

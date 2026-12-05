@@ -481,4 +481,48 @@ class MonthCalendarProjectionTest {
         val aug22 = daysMap[LocalDate.of(2026, 8, 22)]!!
         assertEquals(PillDayStatus.PauseDay(1, 7, 21), aug22.pillStatus)
     }
+
+    @Test
+    fun onThePillTheEstimatedBleedIsThePauseNotTheHistoryWindow() {
+        val today = LocalDate.of(2026, 8, 15)
+        val pillConfig = PillRegimenConfig(
+            isEnabled = true,
+            activeDays = 21,
+            pauseDays = 7,
+            startDate = LocalDate.of(2026, 8, 1)
+        )
+        // A wide history-based window around the pause, as irregular past
+        // cycles produce; on the pill it must not show.
+        val estimate = CycleEstimate(
+            earliestDate = LocalDate.of(2026, 8, 16),
+            centralDate = LocalDate.of(2026, 8, 23),
+            latestDate = LocalDate.of(2026, 9, 2),
+            cycleCount = 4,
+            variabilityDays = 16
+        )
+
+        val days = (8..9).flatMap { month ->
+            MonthCalendarProjectionCalculator.project(
+                targetMonth = YearMonth.of(2026, month),
+                today = today,
+                cycles = listOf(Cycle(id = "c1", startDate = LocalDate.of(2026, 8, 1))),
+                entries = emptyList(),
+                estimateResult = CycleEstimateResult.Available(estimate),
+                pillRegimenConfig = pillConfig
+            ).weeks.flatten().filter { it.isCurrentMonth }
+        }.associateBy { it.date }
+
+        val marked = days.values
+            .filter { it.isEstimatedPeriodTarget || it.isEstimatedPeriodWindow }
+            .map { it.date }
+            .filter { it.isBefore(LocalDate.of(2026, 9, 10)) }
+        // The pause runs Aug 22-28: exactly those seven days, starting on day one.
+        assertEquals((22..28).map { LocalDate.of(2026, 8, it) }, marked)
+        assertTrue(days.getValue(LocalDate.of(2026, 8, 22)).isEstimatedPeriodTarget)
+        assertFalse(days.getValue(LocalDate.of(2026, 8, 23)).isEstimatedPeriodTarget)
+        // The next pack's pause is marked too: Sep 19-25.
+        assertTrue(days.getValue(LocalDate.of(2026, 9, 19)).isEstimatedPeriodTarget)
+        assertTrue(days.getValue(LocalDate.of(2026, 9, 25)).isEstimatedPeriodWindow)
+        assertFalse(days.getValue(LocalDate.of(2026, 9, 26)).isEstimatedPeriodWindow)
+    }
 }
