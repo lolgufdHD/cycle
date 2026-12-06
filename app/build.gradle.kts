@@ -25,8 +25,8 @@ android {
         manifestPlaceholders["appLabel"] = if (sideBySide) "Luteal Custom" else "@string/app_name"
         minSdk = 26
         targetSdk = 35
-        versionCode = 27
-        versionName = "2.1.4"
+        versionCode = 28
+        versionName = "2.1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

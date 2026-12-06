@@ -555,4 +555,29 @@ class MonthCalendarProjectionTest {
         assertTrue(days.getValue(LocalDate.of(2026, 8, 23)).isEstimatedPeriodTarget)
         assertEquals(1, days.values.count { it.isEstimatedPeriodTarget })
     }
+
+    @Test
+    fun spottingStaysVisibleWhenTheCycleListsItAsAPeriodDay() {
+        // The repository puts every bleeding entry of a cycle into its period
+        // days, spotting included; the calendar must still show it as spotting.
+        val spotting = LocalDate.of(2026, 7, 19)
+        val cycle = Cycle(
+            id = "c1",
+            startDate = LocalDate.of(2026, 7, 1),
+            periodDays = listOf(
+                PeriodDay(date = LocalDate.of(2026, 7, 1), bleedingIntensity = BleedingIntensity.MEDIUM),
+                PeriodDay(date = spotting, bleedingIntensity = BleedingIntensity.SPOTTING)
+            )
+        )
+        val day = MonthCalendarProjectionCalculator.project(
+            targetMonth = YearMonth.of(2026, 7),
+            today = LocalDate.of(2026, 7, 25),
+            cycles = listOf(cycle),
+            entries = listOf(DailyEntry(date = spotting, bleedingIntensity = BleedingIntensity.SPOTTING)),
+            estimateResult = CycleEstimateResult.NeedsMoreHistory
+        ).weeks.flatten().first { it.date == spotting }
+
+        assertTrue(day.isSpottingOnly)
+        assertFalse(day.hasPeriodFlow)
+    }
 }

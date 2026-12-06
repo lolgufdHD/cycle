@@ -1,0 +1,1 @@
+- Journal: spotting is shown again on your own calendar. Days with spotting inside a cycle were treated as period days and showed no marker.

@@ -144,7 +144,9 @@ object MonthCalendarProjectionCalculator {
                     cycleDayNumber = dayNum
 
                     val hasFlow = bleeding?.isPeriodFlow() == true ||
-                        cycle.periodDays.any { it.date == cur } ||
+                        // A cycle's period days include every bleeding entry,
+                        // spotting too; only real flow makes it a period day.
+                        cycle.periodDays.any { it.date == cur && it.bleedingIntensity.isPeriodFlow() } ||
                         cur == cycle.startDate
                     isSpottingOnly = !hasFlow && bleeding == BleedingIntensity.SPOTTING
 
