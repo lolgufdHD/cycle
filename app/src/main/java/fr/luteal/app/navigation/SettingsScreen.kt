@@ -1,5 +1,7 @@
 package fr.luteal.app.navigation
 
+import fr.luteal.core.data.clue.ClueImportPlan
+import fr.luteal.core.data.clue.ImportPrecedence
 import android.os.Build
 import androidx.core.content.ContextCompat
 import fr.luteal.core.model.NotificationVisibility
@@ -153,6 +155,29 @@ fun SettingsScreen(
         if (uri != null) {
             viewModel.inspectBackup(context, uri)
         }
+    }
+
+    val clueState by viewModel.clueImportState.collectAsState()
+    val clueDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.startClueImport(context, uri)
+        }
+    }
+    when (val state = clueState) {
+        is ClueImportState.PasswordNeeded -> CluePasswordDialog(
+            wrongPassword = state.wrongPassword,
+            onConfirm = { password -> viewModel.startClueImport(context, state.uri, password) },
+            onDismiss = viewModel::dismissClueImport
+        )
+        is ClueImportState.Preview -> ClueImportDialog(
+            plan = state.plan,
+            onPrecedenceChange = viewModel::setClueImportPrecedence,
+            onConfirm = viewModel::confirmClueImport,
+            onDismiss = viewModel::dismissClueImport
+        )
+        else -> Unit
     }
 
     val reportPdfLauncher = rememberLauncherForActivityResult(
@@ -385,6 +410,14 @@ fun SettingsScreen(
             onDismissReportExportState = viewModel::clearReportExportState
         )
 
+        ClueImportCard(
+            state = clueState,
+            onImportRequested = {
+                clueDocumentLauncher.launch(arrayOf("application/zip", "application/json", "application/octet-stream", "*/*"))
+            },
+            onDismiss = viewModel::dismissClueImport
+        )
+
         SettingsSectionHeader(title = stringResource(R.string.settings_role_title))
 
         LutealCard(modifier = Modifier.fillMaxWidth()) {
@@ -473,6 +506,20 @@ fun SettingsScreen(
                 )
             }
         }
+
+        Text(
+            text = stringResource(
+                R.string.settings_app_version,
+                BuildConfig.VERSION_NAME,
+                BuildConfig.VERSION_CODE
+            ) + if (BuildConfig.DEBUG) " · debug" else "",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = LutealSpacing.md)
+        )
         Spacer(Modifier.height(LutealSpacing.md))
     }
 }
@@ -1500,6 +1547,251 @@ private fun DataManagementCard(
             }
         }
     }
+}
+
+@Composable
+private fun ClueImportCard(
+    state: ClueImportState,
+    onImportRequested: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val busy = state is ClueImportState.Reading || state is ClueImportState.Applying
+    LutealCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.sm)) {
+            Text(
+                text = stringResource(R.string.clue_import_title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = stringResource(R.string.clue_import_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            LutealSecondaryButton(
+                text = stringResource(
+                    when (state) {
+                        ClueImportState.Reading -> R.string.clue_import_reading
+                        ClueImportState.Applying -> R.string.clue_import_applying
+                        else -> R.string.clue_import_action
+                    }
+                ),
+                onClick = onImportRequested,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !busy
+            )
+            when (state) {
+                is ClueImportState.Done -> {
+                    val summary = state.summary
+                    Text(
+                        text = stringResource(
+                            R.string.clue_import_done,
+                            summary.daysSaved,
+                            summary.cyclesAdded,
+                            summary.pillDaysAdded
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    TextButton(onClick = onDismiss) {
+                        Text(text = stringResource(R.string.action_close))
+                    }
+                }
+                is ClueImportState.Error -> {
+                    Text(
+                        text = stringResource(state.messageResId),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    TextButton(onClick = onDismiss) {
+                        Text(text = stringResource(R.string.action_close))
+                    }
+                }
+                else -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun CluePasswordDialog(
+    wrongPassword: Boolean,
+    onConfirm: (CharArray) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var password by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.clue_import_password_title),
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.sm)) {
+                Text(
+                    text = stringResource(R.string.clue_import_password_body),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { Text(stringResource(R.string.clue_import_password_label)) },
+                    singleLine = true,
+                    isError = wrongPassword,
+                    supportingText = if (wrongPassword) {
+                        { Text(stringResource(R.string.clue_import_password_wrong)) }
+                    } else {
+                        null
+                    },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Password
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val chars = password.toCharArray()
+                    password = ""
+                    onConfirm(chars)
+                },
+                enabled = password.isNotEmpty()
+            ) {
+                Text(
+                    text = stringResource(R.string.clue_import_password_confirm),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.action_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun ClueImportDialog(
+    plan: ClueImportPlan,
+    onPrecedenceChange: (ImportPrecedence) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.clue_import_dialog_title),
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(LutealSpacing.sm),
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            ) {
+                if (plan.firstDate != null && plan.lastDate != null) {
+                    Text(
+                        text = stringResource(
+                            R.string.clue_import_dialog_range,
+                            LocalizedDateFormatter.formatShortDate(plan.firstDate, locale),
+                            LocalizedDateFormatter.formatShortDate(plan.lastDate, locale)
+                        ),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.clue_import_dialog_days, plan.newDays, plan.changedDays),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(
+                        R.string.clue_import_dialog_details,
+                        plan.periodDays,
+                        plan.spottingDays,
+                        plan.symptomDays
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.clue_import_dialog_cycles, plan.newCycleStarts.size),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                plan.pill?.let { pill ->
+                    val settingsLine = if (pill.appliesSettings && pill.activeDays != null && pill.pauseDays != null && pill.startDate != null) {
+                        stringResource(
+                            R.string.clue_import_dialog_pill_settings,
+                            pill.activeDays,
+                            pill.pauseDays,
+                            LocalizedDateFormatter.formatShortDate(pill.startDate, locale)
+                        )
+                    } else if (pill.activeDays != null) {
+                        stringResource(R.string.clue_import_dialog_pill_settings_kept)
+                    } else {
+                        null
+                    }
+                    Text(
+                        text = listOfNotNull(
+                            stringResource(R.string.clue_import_dialog_pill_days, pill.newTakenDays),
+                            settingsLine
+                        ).joinToString("\n"),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                Text(
+                    text = stringResource(R.string.clue_import_dialog_precedence_title),
+                    style = MaterialTheme.typography.titleSmall
+                )
+                LutealRadioRow(
+                    selected = plan.precedence == ImportPrecedence.KEEP_EXISTING,
+                    onClick = { onPrecedenceChange(ImportPrecedence.KEEP_EXISTING) },
+                    title = stringResource(R.string.clue_import_precedence_keep),
+                    description = stringResource(R.string.clue_import_precedence_keep_desc)
+                )
+                LutealRadioRow(
+                    selected = plan.precedence == ImportPrecedence.PREFER_IMPORTED,
+                    onClick = { onPrecedenceChange(ImportPrecedence.PREFER_IMPORTED) },
+                    title = stringResource(R.string.clue_import_precedence_clue),
+                    description = stringResource(R.string.clue_import_precedence_clue_desc)
+                )
+
+                if (plan.notImported.isNotEmpty()) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text(
+                        text = stringResource(R.string.clue_import_dialog_not_imported),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = plan.notImported.entries.joinToString("\n") { (key, days) -> "$key ($days)" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = plan.hasChanges) {
+                Text(
+                    text = stringResource(R.string.clue_import_dialog_confirm),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.action_cancel))
+            }
+        }
+    )
 }
 
 @Composable

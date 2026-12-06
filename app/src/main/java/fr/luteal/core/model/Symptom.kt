@@ -21,6 +21,10 @@ data class Symptom(
             Symptom("digestive_changes", SymptomCategory.PHYSICAL, "digestive_changes"),
             Symptom("acne", SymptomCategory.PHYSICAL, "acne"),
             Symptom("breast_tenderness", SymptomCategory.PHYSICAL, "tenderness"),
+            // A recorded illness, not a cycle symptom: worth logging because
+            // it can come with pelvic pain and is often asked about at a
+            // consultation. Also what Clue's "ailments: uti" imports as.
+            Symptom("uti", SymptomCategory.PHYSICAL, "uti"),
             // Offered only when endometriosis is declared; see
             // [ObservationCatalog]. Safe to add client-side because the catalog
             // is client-owned under E2EE and unknown keys survive sync as

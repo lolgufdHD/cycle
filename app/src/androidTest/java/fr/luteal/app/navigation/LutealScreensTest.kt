@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.test.platform.app.InstrumentationRegistry
 import fr.luteal.app.LutealUiState
@@ -89,8 +90,11 @@ class LutealScreensTest {
             }
         }
 
-        composeRule.onAllNodesWithText(string(R.string.recorded_label)).assertCountEquals(2)
-        composeRule.onAllNodesWithText(string(R.string.estimated_label)).assertCountEquals(1)
+        // The ring replaced the "recorded cycle day" card; the phase summary
+        // still says what is recorded.
+        composeRule.onAllNodesWithText(string(R.string.recorded_label)).assertCountEquals(1)
+        // The ring names the next period, so Today has no separate estimate card.
+        composeRule.onAllNodesWithText(string(R.string.estimate_title)).assertCountEquals(0)
         // The day count is rendered as a numeral inside the cycle ring, which
         // carries the full phrase as its accessible name.
         // (followed by the countdown headline and the likely phase).
@@ -131,9 +135,10 @@ class LutealScreensTest {
         }
 
         composeRule.onNodeWithText(string(R.string.phase_follicular)).assertIsDisplayed()
-        composeRule.onAllNodesWithText(string(R.string.estimated_label)).assertCountEquals(2)
-        composeRule.onNodeWithText(string(R.string.phase_tip_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.fact_view_source)).assertIsDisplayed()
+        composeRule.onAllNodesWithText(string(R.string.estimated_label)).assertCountEquals(1)
+        // Below the daily actions, so further down the scrolling page.
+        composeRule.onNodeWithText(string(R.string.phase_tip_title)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.fact_view_source)).performScrollTo().assertIsDisplayed()
     }
 
     @Test

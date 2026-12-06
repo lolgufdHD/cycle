@@ -43,6 +43,7 @@ internal fun symptomDisplayName(id: String): String = when (id) {
     "mood_changes" -> stringResource(R.string.symptom_mood_changes)
     "anxiety" -> stringResource(R.string.symptom_anxiety)
     "acne" -> stringResource(R.string.symptom_acne)
+    "uti" -> stringResource(R.string.symptom_uti)
     "pelvic_pain_outside_period" -> stringResource(R.string.symptom_pelvic_pain_outside_period)
     else -> id
 }

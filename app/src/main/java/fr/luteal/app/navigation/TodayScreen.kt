@@ -112,23 +112,26 @@ fun TodayScreen(
             subtitle = LocalizedDateFormatter.formatFullDate(state.today, locale)
         )
 
-        CycleHeroCard(state)
+        // The daily actions (pill, period start) come right under the ring,
+        // before everything that is only to read.
+        CycleHeroCard(state) {
+            if (state.pillStatus !is PillDayStatus.Disabled) {
+                PillRegimenCard(
+                    status = state.pillStatus,
+                    onToggleTakenToday = onTogglePillTakenToday
+                )
+            }
 
-        TodayObservationCard(state = state, onEditToday = onEditToday)
-
-        if (state.pillStatus !is PillDayStatus.Disabled) {
-            PillRegimenCard(
-                status = state.pillStatus,
-                onToggleTakenToday = onTogglePillTakenToday
+            LutealSecondaryButton(
+                text = stringResource(R.string.action_start_period_short),
+                onClick = onStartPeriod,
+                icon = Icons.Rounded.WaterDrop,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
-        LutealSecondaryButton(
-            text = stringResource(R.string.action_start_period_short),
-            onClick = onStartPeriod,
-            icon = Icons.Rounded.WaterDrop,
-            modifier = Modifier.fillMaxWidth()
-        )
+        TodayObservationCard(state = state, onEditToday = onEditToday)
+
         when (val phase = state.currentPhase) {
             is CurrentCyclePhase.Available -> {
                 val declaredContexts = state.preferences.declaredContexts
@@ -147,7 +150,15 @@ fun TodayScreen(
             }
             is CurrentCyclePhase.Indeterminate -> CycleFactCard(today = state.today)
         }
-        EstimateSection(state = state, onBackfillCycle = onBackfillCycle)
+        // The ring already names the next period (or pill break). The card
+        // stays only where the ring is missing, or where it has no estimate
+        // of its own yet and the card offers to add past cycle starts.
+        val hasRing = remember(state) { buildCycleRingModel(state) != null }
+        val needsHistory = state.estimateResult is CycleEstimateResult.NeedsMoreHistory &&
+            state.pillStatus is PillDayStatus.Disabled
+        if (!hasRing || needsHistory) {
+            EstimateSection(state = state, onBackfillCycle = onBackfillCycle)
+        }
 
         if (state.cycles.size >= 2) {
             CycleStatsSection(state)
@@ -171,12 +182,13 @@ private fun buildCycleRingModel(state: LutealUiState): CycleRingData? {
 }
 
 @Composable
-private fun CycleHeroCard(state: LutealUiState) {
+private fun CycleHeroCard(state: LutealUiState, actions: @Composable () -> Unit) {
     val cycle = state.currentCycle
     val locale = LocalConfiguration.current.locales[0]
     val ringModel = remember(state) { buildCycleRingModel(state) }
     if (ringModel != null) {
         CountdownRingView(ring = ringModel, today = state.today)
+        actions()
         LutealCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(LutealSpacing.md)) {
                 CurrentPhaseSummary(
@@ -283,6 +295,7 @@ private fun CycleHeroCard(state: LutealUiState) {
             }
         }
     }
+    actions()
 }
 
 @Composable

@@ -1,5 +1,11 @@
 package fr.luteal.app.navigation
 
+import fr.luteal.core.data.clue.ClueExport
+import fr.luteal.core.data.clue.ClueImportError
+import fr.luteal.core.data.clue.ClueImportManager
+import fr.luteal.core.data.clue.ClueImportPlan
+import fr.luteal.core.data.clue.ClueImportSummary
+import fr.luteal.core.data.clue.ImportPrecedence
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -94,7 +100,8 @@ class SettingsViewModel @Inject constructor(
     private val appLockManager: AppLockManager,
     private val clinicalReportAggregator: ClinicalReportAggregator,
     private val notificationScheduler: NotificationScheduler,
-    private val duoProjectionSynchronizer: DuoProjectionSynchronizer
+    private val duoProjectionSynchronizer: DuoProjectionSynchronizer,
+    private val clueImportManager: ClueImportManager
 ) : ViewModel() {
     private companion object {
         const val KEY_REG_DRAFT_CODE = "v2_reg_draft_code"
@@ -722,6 +729,69 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    private val _clueImportState = MutableStateFlow<ClueImportState>(ClueImportState.Idle)
+    val clueImportState: StateFlow<ClueImportState> = _clueImportState.asStateFlow()
+
+    /**
+     * Reads a Clue export from [uri]. An encrypted ZIP without (or with a
+     * wrong) [password] moves to [ClueImportState.PasswordNeeded]; the
+     * password is used for this read only and never stored.
+     */
+    fun startClueImport(context: Context, uri: Uri, password: CharArray? = null) {
+        viewModelScope.launch {
+            _clueImportState.value = ClueImportState.Reading
+            val result = runCatching {
+                val export = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        clueImportManager.read(stream, password)
+                    } ?: throw IllegalStateException("Cannot open input stream for URI")
+                }
+                export to clueImportManager.plan(export, ImportPrecedence.KEEP_EXISTING)
+            }
+            password?.fill(Char(0))
+            _clueImportState.value = result.fold(
+                onSuccess = { (export, plan) -> ClueImportState.Preview(export, plan) },
+                onFailure = { err ->
+                    when (err) {
+                        ClueImportError.PasswordRequired -> ClueImportState.PasswordNeeded(uri, wrongPassword = false)
+                        ClueImportError.WrongPassword -> ClueImportState.PasswordNeeded(uri, wrongPassword = true)
+                        ClueImportError.TooLarge -> ClueImportState.Error(R.string.clue_import_error_too_large)
+                        else -> ClueImportState.Error(R.string.clue_import_error_not_clue)
+                    }
+                }
+            )
+        }
+    }
+
+    fun setClueImportPrecedence(precedence: ImportPrecedence) {
+        val current = _clueImportState.value as? ClueImportState.Preview ?: return
+        if (current.plan.precedence == precedence) return
+        viewModelScope.launch {
+            val plan = clueImportManager.plan(current.export, precedence)
+            _clueImportState.value = current.copy(plan = plan)
+        }
+    }
+
+    fun confirmClueImport() {
+        val current = _clueImportState.value as? ClueImportState.Preview ?: return
+        viewModelScope.launch {
+            _clueImportState.value = ClueImportState.Applying
+            runCatching { clueImportManager.apply(current.plan) }
+                .onSuccess { summary ->
+                    _clueImportState.value = ClueImportState.Done(summary)
+                    notificationScheduler.reconcileAllSchedules()
+                    duoProjectionSynchronizer.publishIfTrackerPaired()
+                }
+                .onFailure {
+                    _clueImportState.value = ClueImportState.Error(R.string.clue_import_error_generic)
+                }
+        }
+    }
+
+    fun dismissClueImport() {
+        _clueImportState.value = ClueImportState.Idle
+    }
+
     fun dismissImportPreview() {
         importState.value = DataImportState.Idle
     }
@@ -958,6 +1028,16 @@ sealed interface DataWipeState {
     data object Loading : DataWipeState
     data object Success : DataWipeState
     data class Error(val message: String) : DataWipeState
+}
+
+sealed interface ClueImportState {
+    data object Idle : ClueImportState
+    data object Reading : ClueImportState
+    data class PasswordNeeded(val uri: Uri, val wrongPassword: Boolean) : ClueImportState
+    data class Preview(val export: ClueExport, val plan: ClueImportPlan) : ClueImportState
+    data object Applying : ClueImportState
+    data class Done(val summary: ClueImportSummary) : ClueImportState
+    data class Error(@param:StringRes val messageResId: Int) : ClueImportState
 }
 
 sealed interface DataImportState {

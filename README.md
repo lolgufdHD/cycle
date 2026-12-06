@@ -51,7 +51,7 @@ Onboarding asks how the app will be used, then two optional questions:
 
 - Flow (none, spotting, light, medium, heavy), pain, mood and energy (1–5).
 - Symptoms in three groups (pain, body and digestion, mood and energy), adapted
-  to your focus areas, and private notes.
+  to your focus areas, including urinary tract infection, and private notes.
 - Biomarkers: basal body temperature (°C or °F) with disturbances, cervical
   fluid, and LH and hCG test results.
 
@@ -135,6 +135,13 @@ Both start concealed and have a privacy control. See
 - App lock with PIN and biometrics, auto-lock timeout, and masking in recent
   apps (blocks screenshots).
 - Export and import a JSON backup (merge or replace), and erase all local data.
+- **Import from Clue:** reads Clue's data export (the password-protected ZIP,
+  or its `measurements.json`). Periods, spotting, pain, urinary tract
+  infections, pill days and the pill schedule are imported; cycle starts are
+  derived from the flow. A preview shows what will change and what has no
+  matching field, and lets you choose whether Luteal's or Clue's data wins on
+  days that have both. The password is used only to open the file. Account
+  details in the export (e-mail, devices, advertising IDs) are never read.
 - Sync: online mode, recovery code, and the server address (official or
   self-hosted).
 
@@ -193,13 +200,13 @@ a GitHub release. There is no separate CI build on pushes, so run the unit
 tests locally before tagging. Then:
 
 1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`. The tag must
-   match `versionName` exactly (`v2.1.3` for `"2.1.3"`).
+   match `versionName` exactly (`v2.1.4` for `"2.1.4"`).
 2. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, at most
    500 bytes.
 
 ```sh
-git tag v2.1.3
-git push origin v2.1.3
+git tag v2.1.4
+git push origin v2.1.4
 ```
 
 The workflow needs the secrets `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,

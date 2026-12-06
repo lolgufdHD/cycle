@@ -25,8 +25,8 @@ android {
         manifestPlaceholders["appLabel"] = if (sideBySide) "Luteal Custom" else "@string/app_name"
         minSdk = 26
         targetSdk = 35
-        versionCode = 26
-        versionName = "2.1.3"
+        versionCode = 27
+        versionName = "2.1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -166,6 +166,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric)
+    implementation(libs.zip4j)
 
     // Compose
     implementation(platform(libs.androidx.compose.bom))

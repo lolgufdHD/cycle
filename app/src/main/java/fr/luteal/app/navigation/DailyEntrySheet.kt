@@ -650,7 +650,7 @@ private enum class SymptomGroup(
     ),
     PHYSICAL(
         R.string.symptom_group_physical,
-        listOf("bloating", "nausea", "digestive_changes", "breast_tenderness", "acne")
+        listOf("bloating", "nausea", "digestive_changes", "breast_tenderness", "acne", "uti")
     ),
     MOOD_ENERGY(
         R.string.symptom_group_mood_energy,

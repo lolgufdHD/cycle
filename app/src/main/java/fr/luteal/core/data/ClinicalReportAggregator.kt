@@ -49,7 +49,8 @@ object ClinicalSymptomNames {
         "nausea" to "Nausea",
         "digestive_changes" to "Digestive changes",
         "acne" to "Acne",
-        "breast_tenderness" to "Breast tenderness"
+        "breast_tenderness" to "Breast tenderness",
+        "uti" to "Urinary tract infection"
     )
 
     private fun namesFor(language: ReportLanguage): Map<String, String> = when (language) {

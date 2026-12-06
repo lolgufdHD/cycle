@@ -30,7 +30,8 @@ object ObservationCatalog {
         "sleep_issue",
         "bloating",
         "nausea",
-        "digestive_changes"
+        "digestive_changes",
+        "uti"
     )
 
     /**

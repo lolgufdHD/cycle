@@ -1,0 +1,4 @@
+- Import from Clue: reads Clue's (password-protected) data export with periods, spotting, pain, pill days and pill schedule. A preview shows the changes and lets you choose whether Luteal or Clue data wins.
+- New symptom: urinary tract infection.
+- Today: pill card and period start come right under the ring; the duplicate next-period card is gone.
+- Settings show the installed app version.
