@@ -7,13 +7,13 @@
       on a dark-themed Android 12+ device, which is exactly the case being
       fixed. Platforms below 31 ignore the unknown attributes.
     -->
-    <style name="Theme.Luteal" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Cycle" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <!-- Cold start before the first Compose frame (all API levels). -->
-        <item name="android:windowBackground">@color/luteal_window_background</item>
+        <item name="android:windowBackground">@color/cycle_window_background</item>
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">
-            @color/luteal_splash_background
+            @color/cycle_splash_background
         </item>
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">
             @drawable/ic_splash_icon

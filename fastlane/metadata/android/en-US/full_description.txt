@@ -1,4 +1,4 @@
-Luteal is a private, offline-first menstrual cycle tracker that clearly separates what you recorded from what the app calculated.
+Cycle is a private, offline-first menstrual cycle tracker that clearly separates what you recorded from what the app calculated.
 
 Key features:
 - Offline by default: your data stays in a local database on your device, with no account required.

@@ -1,11 +1,11 @@
 # Vendored folicular API contract
 
 This directory holds a copy of the folicular backend's API contract so that a
-plain `git clone` of Luteal builds and tests with no other checkout present.
+plain `git clone` of Cycle builds and tests with no other checkout present.
 
 | Path | Purpose |
 | --- | --- |
-| `openapi.yaml` | The API specification. `app/build.gradle.kts` feeds it to the OpenAPI generator, which emits the `fr.luteal.core.network.contract` DTOs that `FolicularApiClient`, `ContractMappers` and `CycleSyncEngine` compile against. |
+| `openapi.yaml` | The API specification. `app/build.gradle.kts` feeds it to the OpenAPI generator, which emits the `en.cycle.core.network.contract` DTOs that `FolicularApiClient`, `ContractMappers` and `CycleSyncEngine` compile against. |
 | `conformance/*.json` | Golden response bodies. `ConformanceFixturesTest` decodes them to prove the client parses exactly what the server's own `internal/contract` fixtures test proves the server produces. |
 
 ## Upstream is still the source of truth

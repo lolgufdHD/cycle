@@ -1,6 +1,6 @@
 # Sync Boundary
 
-Status: **live.** Luteal ships an end-to-end encrypted sync transport against
+Status: **live.** Cycle ships an end-to-end encrypted sync transport against
 the folicular backend, gated behind `SyncMode.ONLINE_CLOUD` (off by default).
 The offline app is the default path and never touches the network.
 

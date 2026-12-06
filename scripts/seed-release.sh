@@ -185,11 +185,11 @@ printf '==> Generated demo backup: %s\n' "${backup_file}"
 demo_json=$(tr -d '\n' < "${backup_file}")
 demo_json_base64=$(printf '%s' "${demo_json}" | base64 | tr -d '\n')
 
-printf '==> Opening Luteal backup import preview...\n'
+printf '==> Opening Cycle backup import preview...\n'
 "${adb_command[@]}" shell am force-stop "${package_name}"
 "${adb_command[@]}" shell am start -W \
     -n "${package_name}/.AdbBackupImportActivity" \
     -t application/json \
     --es "${package_name}.extra.IMPORT_JSON_BASE64" "${demo_json_base64}"
 
-printf '%s\n' 'The import preview is open in Luteal. Confirm Replace all to load the demo data.'
+printf '%s\n' 'The import preview is open in Cycle. Confirm Replace all to load the demo data.'

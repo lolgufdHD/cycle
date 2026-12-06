@@ -84,7 +84,7 @@ All citations below were audited against primary publications on **2026-11-21**.
 
 ---
 
-### 4. Luteal Phase (Phase Lutéale)
+### 4. Cycle Phase (Phase Lutéale)
 
 - **Prospective two-cycle diary (`luteal_diary`):**
   - *Evidence:* ACOG Clinical Practice Guideline No. 7 (2023), the ISPMD Montreal Consensus (2011), and RCOG Green-top Guideline No. 48 (2017) establish prospective daily symptom recording across at least two consecutive cycles as the clinical standard for evaluating premenstrual timing.
@@ -96,7 +96,7 @@ All citations below were audited against primary publications on **2026-11-21**.
   - *Evidence:* Clinical patient guidance suggests moderating salt, sugar, and caffeine, choosing complex carbohydrates, and eating smaller, more frequent meals to help with bloating, energy stability, and digestive comfort. Note: no Cochrane systematic review establishes high-certainty RCT efficacy for sodium restriction or complex carbohydrates in PMS; these are framed strictly as gentle optional comfort measures.
   - *Sources:* ACOG PMS FAQ (FAQ057, reviewed 2025-11); Inserm SPM (2021-12-10).
 - **PMDD neurochemical sensitivity validation (`luteal_pmdd_neuro_validation`):**
-  - *Evidence:* Luteal progesterone is metabolized to allopregnanolone, which modulates central GABA-A receptors; in PMDD, heightened central sensitivity to normal hormonal fluctuations drives severe mood and sensory symptoms rather than an absolute hormone excess or personal weakness.
+  - *Evidence:* Cycle progesterone is metabolized to allopregnanolone, which modulates central GABA-A receptors; in PMDD, heightened central sensitivity to normal hormonal fluctuations drives severe mood and sensory symptoms rather than an absolute hormone excess or personal weakness.
   - *Sources:* ISPMD Management Consensus (Nevatte et al. 2013, PMC3955202); ACOG CPG No. 7 (2023, PMID 37973069).
 - **PMDD pacing and sleep routine (`luteal_pmdd_pacing`, `luteal_sleep_routine`):**
   - *Evidence:* Premenstrual guidelines recognize functional impairment in daily routines and recommend behavioral coping, regular sleep schedules, and stress management alongside clinical options.
@@ -125,8 +125,8 @@ Partner tips in `PartnerPhaseTips` offer non-prescriptive, consent-first support
 | `partner_follicular_pcos_support` | Follicular + PCOS | Longer cycles are common in PCOS; encouragement matters more than calendar dates. | Teede et al. PCOS Guideline (2023, PMC10505534) |
 | `partner_ovulatory_not_certain` | Ovulatory (General) | Calendar estimates cannot confirm ovulation or fertility. | Fehring et al. (2006) |
 | `partner_ovulatory_ask` | Ovulatory (General) | Cycle day numbers are not instructions; ask directly what helps. | WHO Menstrual Health (2022) |
-| `partner_luteal_progesterone` | Luteal (General) | Late-cycle sleep, mood, or bloating changes occur for some people, not all, and are not a diagnosis. | NHS PMS (2024) |
-| `partner_luteal_communication` | Luteal (General) | Simple check-ins and schedule flexibility help more than unsolicited advice. | NHS PMS (2024) |
-| `partner_luteal_practical` | Luteal (General) | Offer concrete practical help as an option, not a prescription. | ACOG PMS FAQ (2025) |
-| `partner_luteal_pmdd_space` | Luteal + PMDD | Premenstrual dysphoria reflects neurochemical sensitivity; calm validation without debating helps. | ISPMD Management Consensus (2013, PMC3955202) |
-| `partner_perimeno_support` | Luteal + Perimenopause | Perimenopausal sleep, energy, and temperature shifts benefit from flexible plans and a cool environment. | NHS Menopause & Perimenopause (2026) |
+| `partner_luteal_progesterone` | Cycle (General) | Late-cycle sleep, mood, or bloating changes occur for some people, not all, and are not a diagnosis. | NHS PMS (2024) |
+| `partner_luteal_communication` | Cycle (General) | Simple check-ins and schedule flexibility help more than unsolicited advice. | NHS PMS (2024) |
+| `partner_luteal_practical` | Cycle (General) | Offer concrete practical help as an option, not a prescription. | ACOG PMS FAQ (2025) |
+| `partner_luteal_pmdd_space` | Cycle + PMDD | Premenstrual dysphoria reflects neurochemical sensitivity; calm validation without debating helps. | ISPMD Management Consensus (2013, PMC3955202) |
+| `partner_perimeno_support` | Cycle + Perimenopause | Perimenopausal sleep, energy, and temperature shifts benefit from flexible plans and a cool environment. | NHS Menopause & Perimenopause (2026) |

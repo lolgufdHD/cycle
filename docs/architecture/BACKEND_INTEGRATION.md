@@ -33,7 +33,7 @@ folicular/openapi/openapi.yaml   <- single source of truth
         |                                   |
         | (Go test: internal/contract)      | (Gradle: openApiGenerate)
         v                                   v
-  spec must validate +              fr.luteal.core.network.contract.models
+  spec must validate +              en.cycle.core.network.contract.models
   cover every route                 (generated @Serializable DTOs, models only)
 ```
 
@@ -172,7 +172,7 @@ silent loss; offline edits sync when connectivity returns.
   partner polls while the app is open and is ready for a server event stream
   that folicular does not offer yet. See `DUO_REALTIME.md`.
 - [ ] **QR pairing:** scan flow (CameraX/ML Kit) as an alternative to paste.
-- [ ] **Deep links:** decide https App Link vs `luteal://` scheme for the
+- [ ] **Deep links:** decide https App Link vs `cycle://` scheme for the
   pairing URL (the server's `FOLICULAR_PAIRING_BASE_URL` must match); today
   the link is pasted.
 - [ ] **Revocation convergence:** a partner device holding a cached

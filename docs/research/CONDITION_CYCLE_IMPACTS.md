@@ -115,7 +115,7 @@ when history is thin, so the app is currently most confident where it has least
 reason to be.
 
 **Age is a larger driver than any condition in this review** (3.79 to 11.19
-days across age bands). Luteal does not collect age. That is a product and
+days across age bands). Cycle does not collect age. That is a product and
 privacy decision, flagged not assumed.
 
 ## Finding 4: STRAW+10 gives a usable threshold that needs no condition and no age
@@ -131,11 +131,11 @@ transition stages using nothing but recorded cycle lengths:
   characteristics, specifically shorter cycles"
 
 This is the most directly implementable finding in the review. The 7-day
-recurrence rule operates on exactly the data Luteal already holds, is
+recurrence rule operates on exactly the data Cycle already holds, is
 authoritative, and can widen the estimation window **without the user declaring
 anything and without the app naming a condition or stage**.
 
-Hard constraint: Luteal must use this as an internal trigger only. Telling a
+Hard constraint: Cycle must use this as an internal trigger only. Telling a
 user they meet a menopausal transition criterion would be staging them, which
 is diagnosis by another name.
 
@@ -165,7 +165,7 @@ Mortimer et al., *Variability of menstrual cycles by age, polycystic ovary syndr
 
 **Methodological caveat before plugging these numbers into `AgeBand`:** both Li et al. (2023) and Mortimer et al. (2026) excluded cycles under 10 or over 90 days, but Li et al. additionally removed skipped-cycle logging artifacts and excluded participants with uterine fibroids. Because Mortimer et al. did not apply that skipped-cycle artifact filter, even Mortimer's early-life regular group has higher residual SDs (6.1-6.6 days under age 45) than Li et al. (3.79-5.07 days). Raw Mortimer SDs therefore cannot be mixed directly into an `AgeBand` table built on Li et al. without inflating the PCOS floor relative to non-PCOS bands.
 
-If Luteal introduces a PCOS-specific prior or variance floor in the future, it should either apply the **relative PCOS multiplier** from Mortimer Table 4 (~1.5x-1.7x below age 40, tapering toward 1.0x after 45) on top of Li's baseline, or keep the current condition-agnostic population floor plus STRAW+10 observed-swing trigger.
+If Cycle introduces a PCOS-specific prior or variance floor in the future, it should either apply the **relative PCOS multiplier** from Mortimer Table 4 (~1.5x-1.7x below age 40, tapering toward 1.0x after 45) on top of Li's baseline, or keep the current condition-agnostic population floor plus STRAW+10 observed-swing trigger.
 
 Note also that Li et al. **excluded participants with PCOS history**, so `AgeBand` remains strictly a non-PCOS baseline.
 

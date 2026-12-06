@@ -1,5 +1,5 @@
 # ==============================================================================
-# Luteal - Build & Release Automation
+# Cycle - Build & Release Automation
 # ==============================================================================
 
 # Extract version metadata from app/build.gradle.kts
@@ -12,7 +12,7 @@ BRANCH       := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
 APKSIGNER    := $(shell which apksigner 2>/dev/null || find $(ANDROID_HOME) $(ANDROID_SDK_ROOT) $(HOME)/Android/Sdk -name apksigner -type f 2>/dev/null | sort -V | tail -n 1)
 
 DIST_DIR     := dist
-RELEASE_APK  := $(DIST_DIR)/luteal-v$(VERSION).apk
+RELEASE_APK  := $(DIST_DIR)/cycle-v$(VERSION).apk
 ADB          ?= adb
 DEVICE       ?=
 ANCHOR_DATE  ?= $(shell date -u +%F)
@@ -20,8 +20,8 @@ ANCHOR_DATE  ?= $(shell date -u +%F)
 .PHONY: help dev dev-install release-seed release-build release-check bump test lint check-strings clean
 
 help:
-	@echo "Luteal Build & Release Targets:"
-	@echo "  make dev             - Build debug APK (fr.luteal.app, labelled Luteal Dev)"
+	@echo "Cycle Build & Release Targets:"
+	@echo "  make dev             - Build debug APK (en.cycle.app, labelled Cycle Dev)"
 	@echo "  make dev-install     - Build and install debug APK onto connected device"
 	@echo "  make release-seed    - Generate demo backup and open release import preview"
 	@echo "  make release-build   - Build signed release APK -> $(RELEASE_APK) and print F-Droid metadata"
@@ -35,16 +35,16 @@ help:
 # --- Development ---
 
 dev:
-	@echo "==> Building debug APK (Luteal Dev)..."
+	@echo "==> Building debug APK (Cycle Dev)..."
 	./gradlew assembleDebug
 
 dev-install:
-	@echo "==> Installing debug APK (Luteal Dev) on connected device..."
+	@echo "==> Installing debug APK (Cycle Dev) on connected device..."
 	./gradlew installDebug
-	@echo "==> Installed package: fr.luteal.app (Luteal Dev)"
+	@echo "==> Installed package: en.cycle.app (Cycle Dev)"
 
 release-seed:
-	@bash ./scripts/seed-release.sh "$(ADB)" "$(DEVICE)" "fr.luteal.app" "$(ANCHOR_DATE)"
+	@bash ./scripts/seed-release.sh "$(ADB)" "$(DEVICE)" "en.cycle.app" "$(ANCHOR_DATE)"
 
 # --- Testing ---
 
@@ -97,7 +97,7 @@ release-check:
 	fi
 	@echo ""
 	@echo "================================================================="
-	@echo "  F-Droid Metadata Block (for fdroiddata/metadata/fr.luteal.app.yml):"
+	@echo "  F-Droid Metadata Block (for fdroiddata/metadata/en.cycle.app.yml):"
 	@echo "================================================================="
 	@echo "    - versionName: $(VERSION)"
 	@echo "      versionCode: $(VERSION_CODE)"

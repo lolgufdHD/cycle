@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This inventory defines the product capabilities commonly expected from mature cycle trackers and adapts them to Luteal's constraints. It is a product-planning document, not medical guidance. Inclusion here does not authorize diagnostic language, fertility claims, or condition inference.
+This inventory defines the product capabilities commonly expected from mature cycle trackers and adapts them to Cycle's constraints. It is a product-planning document, not medical guidance. Inclusion here does not authorize diagnostic language, fertility claims, or condition inference.
 
 ## Product rules applied to every capability
 
@@ -18,7 +18,7 @@ This inventory defines the product capabilities commonly expected from mature cy
 
 ### 1. First run and personal setup
 
-| Capability | Product expectation | Luteal decision | Backend need |
+| Capability | Product expectation | Cycle decision | Backend need |
 |---|---|---|---|
 | Role selection | Tracker and partner enter relevant flows | Both roles receive dedicated onboarding and navigation | Pairing only |
 | Existing cycle history | Users can enter recent period starts | Support manual backfill and correction | No |

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "luteal"
+rootProject.name = "cycle"
 include(":app")

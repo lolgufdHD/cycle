@@ -71,9 +71,9 @@ jobs:
           EOF
 
       - name: Build clean release APK
-        # Side-by-side build: installs next to the regular fr.luteal.app
-        # (see luteal.sideBySide in app/build.gradle.kts).
-        run: ./gradlew clean assembleRelease --no-build-cache -Pluteal.sideBySide=true
+        # Side-by-side build: installs next to the regular en.cycle.app
+        # (see cycle.sideBySide in app/build.gradle.kts).
+        run: ./gradlew clean assembleRelease --no-build-cache -Pcycle.sideBySide=true
 
       - name: Verify release APK and signature
         run: |
@@ -87,7 +87,7 @@ jobs:
 
           DIST_DIR="dist"
           mkdir -p "$DIST_DIR"
-          RELEASE_APK="$DIST_DIR/luteal-v${VERSION}.apk"
+          RELEASE_APK="$DIST_DIR/cycle-v${VERSION}.apk"
           cp "$APK_PATH" "$RELEASE_APK"
 
           echo "Release APK SHA-256:"
@@ -108,7 +108,7 @@ jobs:
       - name: Publish GitHub Release asset
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/luteal-*.apk
+          files: dist/cycle-*.apk
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

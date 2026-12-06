@@ -1,11 +1,11 @@
-# Luteal
+# Cycle
 
 A menstrual cycle tracker for Android, built around one rule: what you recorded
 and what the app calculated are never presented as the same thing.
 
 Recorded observations are labelled as recorded. Predictions are labelled as
 estimates, shown as a range rather than a confident date, and the app says what
-the range was derived from. Luteal makes no diagnosis.
+the range was derived from. Cycle makes no diagnosis.
 
 The app is in English. It works entirely offline by default, with optional
 end-to-end encrypted sync and partner sharing (Duo).
@@ -121,9 +121,9 @@ All reminders are scheduled on the device.
 
 ### Home-screen widgets
 
-- **Luteal · My cycle:** recorded cycle day and estimated range; with pill
+- **Cycle · My cycle:** recorded cycle day and estimated range; with pill
   tracking on, the next pill break (or the day of the current one).
-- **Luteal · Duo:** only what is shared in your Duo.
+- **Cycle · Duo:** only what is shared in your Duo.
 
 Both start concealed and have a privacy control. See
 [docs/product/HOME_SCREEN_WIDGETS.md](docs/product/HOME_SCREEN_WIDGETS.md).
@@ -139,7 +139,7 @@ Both start concealed and have a privacy control. See
   or its `measurements.json`). Periods, spotting, pain, urinary tract
   infections, pill days and the pill schedule are imported; cycle starts are
   derived from the flow. A preview shows what will change and what has no
-  matching field, and lets you choose whether Luteal's or Clue's data wins on
+  matching field, and lets you choose whether Cycle's or Clue's data wins on
   days that have both. The password is used only to open the file. Account
   details in the export (e-mail, devices, advertising IDs) are never read.
 - Sync: online mode, recovery code, and the server address (official or
@@ -152,7 +152,7 @@ Both start concealed and have a privacy control. See
 - Android cloud backup is disabled for the app's data (`allowBackup=false`).
 - Home-screen widgets start concealed and never show private notes or detailed
   observations. Revealing a widget sends its visible content to the launcher,
-  which may retain previews or screenshots outside Luteal's control.
+  which may retain previews or screenshots outside Cycle's control.
 - No advertising, no analytics, no Google Play Services, no Firebase.
 - Crash reporting is ACRA with a consent dialog: nothing is sent unless the user
   reads it and chooses to send. Tracking data is not included.
@@ -172,9 +172,9 @@ Requires JDK 21 and the Android SDK (compileSdk 37, minSdk 26).
 ./gradlew assembleRelease        # release build
 ```
 
-The debug build is labelled "Luteal Dev" but keeps the application ID
-`fr.luteal.app`, so it installs next to the side-by-side release APKs from
-GitHub, not next to a regular `fr.luteal.app` install. A plain clone builds with no other checkout present: the
+The debug build is labelled "Cycle Dev" but keeps the application ID
+`en.cycle.app`, so it installs next to the side-by-side release APKs from
+GitHub, not next to a regular `en.cycle.app` install. A plain clone builds with no other checkout present: the
 folicular API contract is vendored under [`contract/`](contract/README.md).
 
 Release signing reads `keystore.properties` at the repository root - copy
@@ -183,13 +183,13 @@ build is left unsigned rather than falling back to the debug key.
 
 ### Side-by-side build
 
-`-Pluteal.sideBySide=true` builds with the application ID
-`fr.luteal.app.custom` and the launcher label "Luteal Custom", so it installs
-next to the regular `fr.luteal.app` instead of replacing it. Default builds,
+`-Pcycle.sideBySide=true` builds with the application ID
+`en.cycle.app.custom` and the launcher label "Cycle Custom", so it installs
+next to the regular `en.cycle.app` instead of replacing it. Default builds,
 including F-Droid's, are unaffected.
 
 ```sh
-./gradlew assembleRelease -Pluteal.sideBySide=true
+./gradlew assembleRelease -Pcycle.sideBySide=true
 ```
 
 ### Releases
@@ -216,8 +216,8 @@ The workflow needs the secrets `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
 
 | Path | Contents |
 | --- | --- |
-| `app/src/main/java/fr/luteal/app` | Screens, navigation, view models, widgets, notifications, DI wiring |
-| `app/src/main/java/fr/luteal/core` | Domain model, Room storage, sync, crypto, reports |
+| `app/src/main/java/en/cycle/app` | Screens, navigation, view models, widgets, notifications, DI wiring |
+| `app/src/main/java/en/cycle/core` | Domain model, Room storage, sync, crypto, reports |
 | `contract/` | Vendored folicular OpenAPI spec and conformance fixtures |
 | `docs/architecture` | Sync boundary, E2EE design, backend integration, Duo updates |
 | `docs/product` | Feature research, roadmap, and widget behavior |
@@ -229,14 +229,14 @@ The workflow needs the secrets `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
 
 Sync and Duo talk to [folicular](https://github.com/JoeriKaiser/folicular), a Go
 service. It is optional: the app is fully usable without it. The server address
-defaults to the official Luteal service (`BuildConfig.SYNC_BASE_URL`) and can be
+defaults to the official Cycle service (`BuildConfig.SYNC_BASE_URL`) and can be
 pointed to any self-hosted folicular instance in Settings.
 
 ## Licence
 
 GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
 
-Luteal is free software: you can redistribute it and/or modify it under the
+Cycle is free software: you can redistribute it and/or modify it under the
 terms of the GNU General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later
 version. It is distributed in the hope that it will be useful, but WITHOUT ANY

@@ -69,7 +69,7 @@ schema-export item.
 - [x] Explicit security review of local storage and screenshots (FLAG_SECURE screen masking)
 - [ ] Database schema export and migration tests
 
-Exit criterion: users can retain, move, and delete their data without a Luteal
+Exit criterion: users can retain, move, and delete their data without a Cycle
 account.
 
 ## Milestone 4: Insight without claims

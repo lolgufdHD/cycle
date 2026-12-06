@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     
-    <color name="luteal_window_background">#F1EDE1</color>
-    <color name="luteal_splash_background">#F1EDE1</color>
+    <color name="cycle_window_background">#F1EDE1</color>
+    <color name="cycle_splash_background">#F1EDE1</color>
     
-    <color name="luteal_splash_mark">#235B4E</color>
+    <color name="cycle_splash_mark">#235B4E</color>
 
     
     <color name="widget_surface">#FCFAF5</color>

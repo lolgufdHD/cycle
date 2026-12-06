@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Luteal</string>
+    <string name="app_name">Cycle</string>
 
-    <string name="widget_personal_name">Luteal · My cycle</string>
+    <string name="widget_personal_name">Cycle · My cycle</string>
     <string name="widget_personal_description">Recorded cycle day and estimated range, with a privacy control.</string>
-    <string name="widget_duo_name">Luteal · Duo</string>
+    <string name="widget_duo_name">Cycle · Duo</string>
     <string name="widget_duo_description">Cycle information explicitly shared in your Duo.</string>
     <string name="widget_content_concealed">Information concealed</string>
     <string name="widget_action_reveal">Show widget information</string>
@@ -13,12 +13,12 @@
     <string name="widget_recorded_from">Recorded since %1$s</string>
     <string name="widget_onboarding_short">Setup required</string>
     <string name="widget_onboarding_title">Finish setup</string>
-    <string name="widget_onboarding_body">Open Luteal to choose how you want to use it.</string>
+    <string name="widget_onboarding_body">Open Cycle to choose how you want to use it.</string>
     <string name="widget_no_cycle_short">No current cycle</string>
     <string name="widget_no_cycle_title">Start whenever you wish</string>
     <string name="widget_unavailable_short">Information unavailable</string>
     <string name="widget_unavailable_title">Display unavailable</string>
-    <string name="widget_unavailable_body">Open Luteal to try again.</string>
+    <string name="widget_unavailable_body">Open Cycle to try again.</string>
     <string name="widget_estimate_needs_history">Estimate unavailable: add another recorded cycle start.</string>
     <string name="widget_estimate_out_of_range">No estimated range is available from the recorded intervals.</string>
     <string name="widget_estimate_range">Estimated: %1$s to %2$s</string>
@@ -138,7 +138,7 @@
     <string name="journal_partner_empty_title">Nothing shared yet</string>
     <string name="journal_partner_empty_body">Once your Duo partner shares their journal, their calendar appears here.</string>
     <string name="journal_partner_empty_action">Open Duo</string>
-    <string name="settings_role_title">Use of Luteal</string>
+    <string name="settings_role_title">Use of Cycle</string>
     <string name="settings_role_body">As a Duo partner you don\'t record anything yourself: the Today tab is hidden and the Journal shows your partner\'s calendar.</string>
     <string name="journal_empty_title">Your journal is still empty</string>
     <string name="journal_empty_body">Add a first observation to start building your personal history.</string>
@@ -240,19 +240,19 @@
     <string name="duo_private_notes_never_shared">Private notes are never included in Duo sharing.</string>
 
     <string name="settings_title">Settings</string>
-    <string name="settings_subtitle">Control how Luteal works locally and how it handles your privacy.</string>
+    <string name="settings_subtitle">Control how Cycle works locally and how it handles your privacy.</string>
     <string name="settings_privacy_title">Data and privacy</string>
     <string name="settings_storage_title">Local storage</string>
     <string name="settings_storage_body">Tracking data is kept in the app’s local database. No server is contacted unless you turn on sync or Duo.</string>
     <string name="settings_backup_title">System backup disabled</string>
-    <string name="settings_backup_body">Luteal’s sensitive data is not included in the Android cloud backup.</string>
+    <string name="settings_backup_body">Cycle’s sensitive data is not included in the Android cloud backup.</string>
     <string name="settings_sync_title">Sync</string>
     <string name="settings_sync_body">Turn on sync to find your data across your devices. Your observations stay saved on this device; sync runs in the background and never blocks the app. No connection is made unless you turn it on.</string>
     <string name="sync_transport_notice">Your observations are encrypted on this device before they are sent. The server stores that ciphertext, and it sees when you sync and how many records you have. The account code is the encryption key. The server created that code and receives it again when you add a device, so this app cannot promise the operator has never seen it. If you lose the code, synced data cannot be recovered.</string>
     <string name="sync_transport_notice_v2">Your observations are encrypted on this device before they are sent. This device creates your recovery code and never sends it to the server, so the operator cannot read your data. The server still sees when you sync and how many records you have. If you lose your recovery code, synced data cannot be recovered.</string>
     <string name="settings_sync_online_title">Online mode</string>
-    <string name="settings_sync_online_body">Turns on sync with the Luteal server. Off by default.</string>
-    <string name="settings_sync_server_body">By default, sync connects to the official Luteal server. You can also enter the address of your own self-hosted folicular instance.</string>
+    <string name="settings_sync_online_body">Turns on sync with the Cycle server. Off by default.</string>
+    <string name="settings_sync_server_body">By default, sync connects to the official Cycle server. You can also enter the address of your own self-hosted folicular instance.</string>
     <string name="settings_sync_base_url_label">Server address</string>
     <string name="settings_sync_base_url_display">Server address: %1$s</string>
     <string name="settings_sync_save">Save address</string>
@@ -299,7 +299,7 @@
     <string name="settings_recovery_error_format">Invalid LTL2 recovery code format. Expected 28 characters after LTL2-.</string>
     <string name="settings_sync_last_success">Last sync: %1$s</string>
     <string name="sync_error_auth_rejected">The server no longer accepts this device. Reconnect your account from Settings &gt; Sync using your recovery code.</string>
-    <string name="sync_error_unsupported_schema">Some synced records were created by a newer version of Luteal. Update the app to read them.</string>
+    <string name="sync_error_unsupported_schema">Some synced records were created by a newer version of Cycle. Update the app to read them.</string>
     <string name="sync_error_legacy_server">Your sync server does not support v2 encryption yet. Update folicular to the latest version.</string>
     <string name="sync_error_incomplete">Sync stopped because a record could not be read. Nothing after that record was applied. Try again after the next app update if this keeps happening.</string>
     <string name="sync_error_dataset_blocked">This device’s saved records belong to another account or server. Recover that account, or erase local data before using a different one.</string>
@@ -308,7 +308,7 @@
     <string name="settings_appearance_title">Appearance</string>
     <string name="settings_appearance_body">The light or dark theme follows your device setting.</string>
     <string name="settings_about_title">About the estimates</string>
-    <string name="settings_about_body">Luteal keeps recorded observations separate from estimated calculations. The app makes no diagnosis and draws no medical conclusions.</string>
+    <string name="settings_about_body">Cycle keeps recorded observations separate from estimated calculations. The app makes no diagnosis and draws no medical conclusions.</string>
     <string name="settings_test_data_title">Demo data</string>
     <string name="settings_test_data_body">Insert 3 test cycles with observations and symptoms to try out estimates, the journal and Duo mode without waiting several months.</string>
     <string name="settings_test_data_seed_button">Generate 3 test cycles</string>
@@ -325,18 +325,18 @@
     <string name="backfill_body">Enter the start dates of your recent cycles to get estimates sooner. You can add up to 3 months of history.</string>
     <string name="backfill_confirm">Add this cycle</string>
     <string name="backfill_action">Add a past cycle</string>
-    <string name="onboarding_title">Welcome to Luteal</string>
+    <string name="onboarding_title">Welcome to Cycle</string>
     <string name="onboarding_subtitle">Private, offline cycle tracking that respects your data.</string>
     <string name="onboarding_welcome_step_title">Your data stays on this device</string>
-    <string name="onboarding_welcome_step_body">Luteal works entirely offline by default. No account is required and your data never leaves your phone without your explicit consent.</string>
-    <string name="onboarding_role_step_title">How would you like to use Luteal?</string>
+    <string name="onboarding_welcome_step_body">Cycle works entirely offline by default. No account is required and your data never leaves your phone without your explicit consent.</string>
+    <string name="onboarding_role_step_title">How would you like to use Cycle?</string>
     <string name="onboarding_role_step_body">You can change this choice at any time in settings.</string>
     <string name="onboarding_role_tracker_title">Personal tracking</string>
     <string name="onboarding_role_tracker_desc">Record my cycles and symptoms, and see my estimates.</string>
     <string name="onboarding_role_partner_title">Duo partner</string>
     <string name="onboarding_role_partner_desc">Support the person I am in a Duo with and receive what they share.</string>
     <string name="onboarding_focus_step_title">Areas of focus (optional)</string>
-    <string name="onboarding_focus_step_body">Select the topics you want to follow closely, so the observation categories can adapt. Luteal makes no medical diagnosis.</string>
+    <string name="onboarding_focus_step_body">Select the topics you want to follow closely, so the observation categories can adapt. Cycle makes no medical diagnosis.</string>
     <string name="onboarding_focus_pms">Premenstrual syndrome (PMS)</string>
     <string name="onboarding_focus_pmdd">Premenstrual dysphoric disorder (PMDD)</string>
     <string name="onboarding_focus_endometriosis">Endometriosis</string>
@@ -347,7 +347,7 @@
     <string name="onboarding_age_step_body">Cycle regularity varies with age. This is used only to adjust how wide your estimates are. It stays on this device and you can leave it blank.</string>
     <string name="onboarding_age_skip">Prefer not to say</string>
     <string name="settings_contexts_title">Areas of focus</string>
-    <string name="settings_contexts_body">You can change these choices at any time. Luteal makes no medical diagnosis.</string>
+    <string name="settings_contexts_body">You can change these choices at any time. Cycle makes no medical diagnosis.</string>
     <string name="settings_context_group_timing">Widens the range of your estimates, without moving its central date.</string>
     <string name="settings_context_group_observation">Adds suggested observations to the daily journal.</string>
     <string name="settings_age_band_title">Age range</string>
@@ -390,7 +390,7 @@
     <string name="age_band_45_49">45 to 49</string>
     <string name="age_band_50_plus">50 and over</string>
     <string name="onboarding_privacy_step_title">Transparency &amp; estimates</string>
-    <string name="onboarding_privacy_step_body">Luteal draws a clear line between recorded facts and calculated estimates. Estimates are shown as ranges, with the uncertainty visible.</string>
+    <string name="onboarding_privacy_step_body">Cycle draws a clear line between recorded facts and calculated estimates. Estimates are shown as ranges, with the uncertainty visible.</string>
     <string name="onboarding_button_next">Continue</string>
     <string name="onboarding_button_back">Back</string>
     <string name="onboarding_button_start">Get started</string>
@@ -420,10 +420,10 @@
         <item quantity="one">Range passed %1$d day ago</item>
         <item quantity="other">Range passed %1$d days ago</item>
     </plurals>
-    <string name="crash_dialog_title">Luteal ran into a problem</string>
+    <string name="crash_dialog_title">Cycle ran into a problem</string>
     <string name="crash_dialog_text">The app stopped unexpectedly. You can send a crash report to help diagnose the issue. No personal tracking data is included.</string>
     <string name="crash_dialog_comment">Describe what you were doing (optional)</string>
-    <string name="crash_mail_body">Thank you for helping us improve Luteal. The technical report is attached below.</string>
+    <string name="crash_mail_body">Thank you for helping us improve Cycle. The technical report is attached below.</string>
     <string name="duo_no_account_title">Sync required</string>
     <string name="duo_no_account_body">Turn on sync in settings to create a Duo link with your partner.</string>
     <string name="duo_no_account_action">Open settings</string>
@@ -516,8 +516,8 @@
     </plurals>
     <string name="settings_import_success">Backup restored: %1$s, %2$s.</string>
     <string name="settings_import_error_generic">Import failed. Check that the file is a valid backup.</string>
-    <string name="settings_import_error_syntax">The selected file is not a valid Luteal backup. Select a JSON backup file exported from Luteal.</string>
-    <string name="settings_import_error_schema">Unsupported backup version. Update Luteal to restore this backup.</string>
+    <string name="settings_import_error_syntax">The selected file is not a valid Cycle backup. Select a JSON backup file exported from Cycle.</string>
+    <string name="settings_import_error_schema">Unsupported backup version. Update Cycle to restore this backup.</string>
     <string name="settings_import_dialog_title">Restore a backup</string>
     <string name="settings_import_dialog_cycles">Cycles: %1$d (%2$s to %3$s)</string>
     <string name="settings_import_dialog_cycles_no_dates">Cycles: %1$d</string>
@@ -529,7 +529,7 @@
     <string name="settings_import_strategy_replace">Replace all data</string>
     <string name="settings_import_strategy_replace_desc">Erases all current local data before restoring the backup.</string>
     <string name="settings_import_dialog_confirm">Restore backup</string>
-    <string name="settings_app_version">Luteal %1$s (%2$d)</string>
+    <string name="settings_app_version">Cycle %1$s (%2$d)</string>
     <string name="clue_import_title">Import from Clue</string>
     <string name="clue_import_body">Bring over your history from a Clue data export: periods, spotting, pain, pill days and pill settings. Your account details in the export are not read.</string>
     <string name="clue_import_action">Select Clue export</string>
@@ -553,14 +553,14 @@
     <string name="clue_import_dialog_pill_settings">Pill tracking: %1$d/%2$d, pack started %3$s</string>
     <string name="clue_import_dialog_pill_settings_kept">Your current pill settings are kept.</string>
     <string name="clue_import_dialog_precedence_title">When a day has data in both</string>
-    <string name="clue_import_precedence_keep">Keep Luteal data</string>
-    <string name="clue_import_precedence_keep_desc">Clue only fills in what is empty in Luteal.</string>
+    <string name="clue_import_precedence_keep">Keep Cycle data</string>
+    <string name="clue_import_precedence_keep_desc">Clue only fills in what is empty in Cycle.</string>
     <string name="clue_import_precedence_clue">Prefer Clue data</string>
-    <string name="clue_import_precedence_clue_desc">Clue replaces the flow and pill settings in Luteal where it has a value. Symptoms are always combined.</string>
+    <string name="clue_import_precedence_clue_desc">Clue replaces the flow and pill settings in Cycle where it has a value. Symptoms are always combined.</string>
     <string name="clue_import_dialog_not_imported">Not imported (no matching field)</string>
     <string name="clue_import_dialog_confirm">Import</string>
     
-    <string name="lock_screen_title">Luteal is locked</string>
+    <string name="lock_screen_title">Cycle is locked</string>
     <string name="lock_enter_pin">Enter your PIN to unlock the application.</string>
     <string name="lock_submit_pin">Unlock</string>
     <plurals name="lock_incorrect_pin">
@@ -577,7 +577,7 @@
     </plurals>
     <string name="lock_biometric_prompt">Unlock with biometric</string>
     <string name="lock_backspace">Backspace</string>
-    <string name="lock_biometric_title">Unlock Luteal</string>
+    <string name="lock_biometric_title">Unlock Cycle</string>
     <string name="lock_biometric_subtitle">Confirm your identity to access your data</string>
     <string name="lock_biometric_negative">Use PIN</string>
     <string name="settings_security_title">Security &amp; lock</string>
@@ -667,9 +667,9 @@
     <string name="notif_channel_window_desc">Alerts approaching your estimated window</string>
     <string name="notif_channel_late_title">Cycle reminder</string>
     <string name="notif_channel_late_desc">Discreet reminders for extended cycles</string>
-    <string name="notif_default_public_title">Luteal</string>
+    <string name="notif_default_public_title">Cycle</string>
     <string name="notif_default_public_body">Reminder available</string>
-    <string name="notif_default_concealed_title">Luteal: Reminder</string>
+    <string name="notif_default_concealed_title">Cycle: Reminder</string>
     <string name="notif_default_concealed_body">Take a moment for your personal check-in.</string>
     <string name="notif_daily_descriptive_title">Daily check-in</string>
     <string name="notif_daily_descriptive_body">Remember to record your observations for today.</string>
@@ -978,5 +978,5 @@
     <string name="partner_guidance_indeterminate_hormonal_contraception_body">Estimated follicular, ovulatory, and luteal phases are turned off while hormonal pill tracking is active.</string>
     <string name="thermal_chart_pill_disabled">Thermal shift confirmation is disabled while pill tracking is active because hormonal contraception alters basal body temperature.</string>
     <string name="settings_health_data_notice_title">Health data and personal scope</string>
-    <string name="settings_health_data_notice_body">Cycle records are sensitive health data (GDPR Article 9). Luteal stores them locally by default with no third-party analytics or advertising SDKs, and online sync stays opt-in. This app is a personal observation tool, not a medical device or clinical service.</string>
+    <string name="settings_health_data_notice_body">Cycle records are sensitive health data (GDPR Article 9). Cycle stores them locally by default with no third-party analytics or advertising SDKs, and online sync stays opt-in. This app is a personal observation tool, not a medical device or clinical service.</string>
 </resources>

@@ -10,19 +10,19 @@ plugins {
     alias(libs.plugins.openapi.generator)
 }
 
-// Opt-in side-by-side build (-Pluteal.sideBySide=true): a separate
+// Opt-in side-by-side build (-Pcycle.sideBySide=true): a separate
 // applicationId and launcher label so it installs next to the regular
-// fr.luteal.app instead of replacing it. Default builds, including F-Droid's,
+// en.cycle.app instead of replacing it. Default builds, including F-Droid's,
 // are unaffected.
-val sideBySide = providers.gradleProperty("luteal.sideBySide").orNull == "true"
+val sideBySide = providers.gradleProperty("cycle.sideBySide").orNull == "true"
 
 android {
-    namespace = "fr.luteal.app"
+    namespace = "en.cycle.app"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = if (sideBySide) "fr.luteal.app.custom" else "fr.luteal.app"
-        manifestPlaceholders["appLabel"] = if (sideBySide) "Luteal Custom" else "@string/app_name"
+        applicationId = if (sideBySide) "en.cycle.app.custom" else "en.cycle.app"
+        manifestPlaceholders["appLabel"] = if (sideBySide) "Cycle Custom" else "@string/app_name"
         minSdk = 26
         targetSdk = 35
         versionCode = 28
@@ -145,7 +145,7 @@ openApiGenerate {
     globalProperties.set(mapOf("models" to ""))
     configOptions.set(
         mapOf(
-            "packageName" to "fr.luteal.core.network.contract",
+            "packageName" to "en.cycle.core.network.contract",
             "serializationLibrary" to "kotlinx_serialization",
             "dateLibrary" to "java8",
             "enumPropertyNaming" to "UPPERCASE",
@@ -196,7 +196,7 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
 
     // Coroutines & Serialization (serialization also backs the generated
-    // contract DTOs in fr.luteal.core.network.contract)
+    // contract DTOs in en.cycle.core.network.contract)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 

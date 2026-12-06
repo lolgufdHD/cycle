@@ -1,10 +1,10 @@
 # Home-screen widgets
 
-Luteal exposes two independent Android home-screen widget providers:
+Cycle exposes two independent Android home-screen widget providers:
 
-- **Luteal · My cycle** reads the local cycle history and uses the same
+- **Cycle · My cycle** reads the local cycle history and uses the same
   `CycleEstimateCalculator` as the Today screen.
-- **Luteal · Duo** reads only the grant-filtered `DuoProjection` cache. It never
+- **Cycle · Duo** reads only the grant-filtered `DuoProjection` cache. It never
   derives shared content directly from the tracker's private repositories.
 
 ## Privacy boundary

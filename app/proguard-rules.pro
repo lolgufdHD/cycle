@@ -1,4 +1,4 @@
-# Luteal R8/ProGuard rules
+# Cycle R8/ProGuard rules
 
 # --- kotlinx.serialization ---
 # Keep the generated serializer companions and @Serializable classes.
@@ -13,29 +13,29 @@
 }
 
 # Keep all @Serializable contract DTOs and their serializers.
--keep,includedescriptorclasses class fr.luteal.core.network.contract.models.**$$serializer { *; }
--keepclassmembers class fr.luteal.core.network.contract.models.** {
+-keep,includedescriptorclasses class en.cycle.core.network.contract.models.**$$serializer { *; }
+-keepclassmembers class en.cycle.core.network.contract.models.** {
     *** Companion;
 }
--keepclasseswithmembers class fr.luteal.core.network.contract.models.** {
+-keepclasseswithmembers class en.cycle.core.network.contract.models.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
 # Keep app-level @Serializable types (SyncWire, etc.).
--keep,includedescriptorclasses class fr.luteal.core.network.**$$serializer { *; }
--keepclassmembers class fr.luteal.core.network.** {
+-keep,includedescriptorclasses class en.cycle.core.network.**$$serializer { *; }
+-keepclassmembers class en.cycle.core.network.** {
     *** Companion;
 }
--keepclasseswithmembers class fr.luteal.core.network.** {
+-keepclasseswithmembers class en.cycle.core.network.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# Keep model @Serializable types (LutealBackupPayload, backup DTOs, etc.).
--keep,includedescriptorclasses class fr.luteal.core.model.**$$serializer { *; }
--keepclassmembers class fr.luteal.core.model.** {
+# Keep model @Serializable types (CycleBackupPayload, backup DTOs, etc.).
+-keep,includedescriptorclasses class en.cycle.core.model.**$$serializer { *; }
+-keepclassmembers class en.cycle.core.model.** {
     *** Companion;
 }
--keepclasseswithmembers class fr.luteal.core.model.** {
+-keepclasseswithmembers class en.cycle.core.model.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
