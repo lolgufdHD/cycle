@@ -71,9 +71,8 @@ jobs:
           EOF
 
       - name: Build clean release APK
-        # Side-by-side build: installs next to the regular en.cycle.app
-        # (see cycle.sideBySide in app/build.gradle.kts).
-        run: ./gradlew clean assembleRelease --no-build-cache -Pcycle.sideBySide=true
+        # Regular build: application ID en.cycle.app, launcher label "Cycle".
+        run: ./gradlew clean assembleRelease --no-build-cache
 
       - name: Verify release APK and signature
         run: |

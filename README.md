@@ -173,8 +173,8 @@ Requires JDK 21 and the Android SDK (compileSdk 37, minSdk 26).
 ```
 
 The debug build is labelled "Cycle Dev" but keeps the application ID
-`en.cycle.app`, so it installs next to the side-by-side release APKs from
-GitHub, not next to a regular `en.cycle.app` install. A plain clone builds with no other checkout present: the
+`en.cycle.app`, so it replaces (and cannot be installed over) a release APK
+signed with a different key. A plain clone builds with no other checkout present: the
 folicular API contract is vendored under [`contract/`](contract/README.md).
 
 Release signing reads `keystore.properties` at the repository root - copy
@@ -195,7 +195,7 @@ including F-Droid's, are unaffected.
 ### Releases
 
 Pushing a tag `v<versionName>` runs `.github/workflows/release.yml`, which
-checks the store metadata, builds a signed side-by-side APK and attaches it to
+checks the store metadata, builds a signed release APK (`en.cycle.app`, labelled "Cycle") and attaches it to
 a GitHub release. There is no separate CI build on pushes, so run the unit
 tests locally before tagging. Then:
 
