@@ -200,13 +200,13 @@ a GitHub release. There is no separate CI build on pushes, so run the unit
 tests locally before tagging. Then:
 
 1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`. The tag must
-   match `versionName` exactly (`v2.1.5` for `"2.1.5"`).
+   match `versionName` exactly (`v2.2.0` for `"2.2.0"`).
 2. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, at most
    500 bytes.
 
 ```sh
-git tag v2.1.5
-git push origin v2.1.5
+git tag v2.2.0
+git push origin v2.2.0
 ```
 
 The workflow needs the secrets `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,

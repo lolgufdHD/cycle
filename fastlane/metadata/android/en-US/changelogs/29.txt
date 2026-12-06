@@ -1,0 +1,1 @@
+- Luteal is now called Cycle, with the new app ID en.cycle.app. Install it as a new app: export a backup in Luteal and import it in Cycle (or sign in with your sync recovery code), then pair Duo again.
