@@ -1,0 +1,1 @@
+- Journal (also for your Duo partner): on the pill, the whole pill break is marked as the window in which the bleed can come, including the days before today. It no longer shrinks to start at the current day. Once a bleed is logged in a break, no day of it is still marked as the expected start.

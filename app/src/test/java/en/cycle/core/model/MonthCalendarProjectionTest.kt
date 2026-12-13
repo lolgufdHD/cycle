@@ -557,6 +557,57 @@ class MonthCalendarProjectionTest {
     }
 
     @Test
+    fun onThePillTheWholeRunningPauseStaysMarkedNotJustFromToday() {
+        // Packs from Aug 1: pause Aug 22-28. Today is pause day 4, the bleed
+        // came on pause day 3 (Aug 24).
+        val pillConfig = PillRegimenConfig(
+            isEnabled = true,
+            activeDays = 21,
+            pauseDays = 7,
+            startDate = LocalDate.of(2026, 8, 1)
+        )
+        val bleed = LocalDate.of(2026, 8, 24)
+
+        val days = MonthCalendarProjectionCalculator.project(
+            targetMonth = YearMonth.of(2026, 8),
+            today = LocalDate.of(2026, 8, 25),
+            cycles = listOf(Cycle(id = "c1", startDate = bleed)),
+            entries = listOf(DailyEntry(date = bleed, bleedingIntensity = BleedingIntensity.MEDIUM)),
+            estimateResult = CycleEstimateResult.NeedsMoreHistory,
+            pillRegimenConfig = pillConfig
+        ).weeks.flatten().filter { it.isCurrentMonth }.associateBy { it.date }
+
+        // Every pause day without a logged bleed is in the window, the days
+        // before today included; the recorded bleed day is shown as recorded.
+        val window = days.values.filter { it.isEstimatedPeriodWindow }.map { it.date.dayOfMonth }
+        assertEquals(listOf(22, 23, 25, 26, 27, 28), window)
+        assertFalse(days.getValue(bleed).isEstimatedPeriodWindow)
+        // The bleed has started, so no later day is announced as its start.
+        assertEquals(0, days.values.count { it.isEstimatedPeriodTarget })
+        assertFalse(days.getValue(LocalDate.of(2026, 8, 21)).isEstimatedPeriodWindow)
+    }
+
+    @Test
+    fun onThePillAFinishedPauseIsNoLongerMarked() {
+        val pillConfig = PillRegimenConfig(
+            isEnabled = true,
+            activeDays = 21,
+            pauseDays = 7,
+            startDate = LocalDate.of(2026, 8, 1)
+        )
+        val days = MonthCalendarProjectionCalculator.project(
+            targetMonth = YearMonth.of(2026, 8),
+            today = LocalDate.of(2026, 8, 29),
+            cycles = emptyList(),
+            entries = emptyList(),
+            estimateResult = CycleEstimateResult.NeedsMoreHistory,
+            pillRegimenConfig = pillConfig
+        ).weeks.flatten().filter { it.isCurrentMonth }
+
+        assertTrue(days.none { it.isEstimatedPeriodWindow || it.isEstimatedPeriodTarget })
+    }
+
+    @Test
     fun spottingStaysVisibleWhenTheCycleListsItAsAPeriodDay() {
         // The repository puts every bleeding entry of a cycle into its period
         // days, spotting included; the calendar must still show it as spotting.

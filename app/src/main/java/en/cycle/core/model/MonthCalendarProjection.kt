@@ -115,15 +115,28 @@ object MonthCalendarProjectionCalculator {
             // to days before the pack.
             val isOnPill = isPillRegimenActive && !cur.isBefore(pillRegimenConfig.startDate)
             val pauseDay = (pillStatus as? PillDayStatus.PauseDay)?.dayOfPause
-            val isEstimatedTarget = !hasPeriod && isFutureOrToday && if (isOnPill) {
-                pauseDay == pillBleedDay
+            // The whole pause is the window, including its days before
+            // today, as long as the pause has not ended yet: it shows when
+            // the bleed can come, not just what is left of that stretch.
+            val pauseStart = pauseDay?.let { cur.minusDays((it - 1).toLong()) }
+            val pauseEnd = pauseDay?.let { cur.plusDays((pillRegimenConfig.pauseDays - it).toLong()) }
+            val isInOpenPause = isOnPill && pauseEnd != null && !pauseEnd.isBefore(today)
+            // Once a bleed is logged in this pause, no day of it is still
+            // announced as the expected start.
+            val pauseHasBleed = isInOpenPause && pauseStart != null && pauseEnd != null &&
+                entries.any {
+                    !it.date.isBefore(pauseStart) && !it.date.isAfter(pauseEnd) &&
+                        it.bleedingIntensity?.isPeriodFlow() == true
+                }
+            val isEstimatedTarget = !hasPeriod && if (isOnPill) {
+                isInOpenPause && !pauseHasBleed && pauseDay == pillBleedDay
             } else {
-                estimateRange != null && cur in estimateRange && cur == centralDate
+                isFutureOrToday && estimateRange != null && cur in estimateRange && cur == centralDate
             }
-            val isEstimatedWindow = !hasPeriod && isFutureOrToday && !isEstimatedTarget && if (isOnPill) {
-                pauseDay != null
+            val isEstimatedWindow = !hasPeriod && !isEstimatedTarget && if (isOnPill) {
+                isInOpenPause
             } else {
-                estimateRange != null && cur in estimateRange
+                isFutureOrToday && estimateRange != null && cur in estimateRange
             }
 
             if (isCurrentMonth && (isEstimatedTarget || isEstimatedWindow)) {
@@ -157,7 +170,7 @@ object MonthCalendarProjectionCalculator {
                         cyclePhase = CyclePhase.MENSTRUAL
                         phaseCertainty = PhaseCertainty.RECORDED
                     } else if (isPillRegimenActive && !cur.isBefore(pillRegimenConfig.startDate)) {
-                        if (isFutureOrToday && (isEstimatedTarget || isEstimatedWindow)) {
+                        if (isEstimatedTarget || isEstimatedWindow) {
                             cyclePhase = CyclePhase.MENSTRUAL
                             phaseCertainty = PhaseCertainty.ESTIMATED
                         }
