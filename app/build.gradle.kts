@@ -25,8 +25,8 @@ android {
         manifestPlaceholders["appLabel"] = if (sideBySide) "Cycle Custom" else "@string/app_name"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "2.2.2"
+        versionCode = 32
+        versionName = "2.2.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

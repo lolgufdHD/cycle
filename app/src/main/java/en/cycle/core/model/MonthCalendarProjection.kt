@@ -25,7 +25,12 @@ data class CalendarDayProjection(
     val hasPositiveLh: Boolean = false,
     val biomarker: BiomarkerObservation? = null,
     val pillStatus: PillDayStatus = PillDayStatus.Disabled,
-    val isFuture: Boolean = false
+    val isFuture: Boolean = false,
+    /**
+     * On the pill: the day belongs to a pill break that has not ended yet,
+     * logged bleed days included, so the calendar can outline the whole break.
+     */
+    val isInOpenPillBreak: Boolean = false
 ) {
     val hasBleeding: Boolean
         get() = bleedingIntensity != null && bleedingIntensity != BleedingIntensity.NONE
@@ -262,7 +267,8 @@ object MonthCalendarProjectionCalculator {
                     hasPositiveLh = hasPositiveLh,
                     biomarker = bm,
                     pillStatus = pillStatus,
-                    isFuture = cur.isAfter(today)
+                    isFuture = cur.isAfter(today),
+                    isInOpenPillBreak = isInOpenPause
                 )
             )
 

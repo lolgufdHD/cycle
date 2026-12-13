@@ -585,6 +585,9 @@ class MonthCalendarProjectionTest {
         // The bleed has started, so no later day is announced as its start.
         assertEquals(0, days.values.count { it.isEstimatedPeriodTarget })
         assertFalse(days.getValue(LocalDate.of(2026, 8, 21)).isEstimatedPeriodWindow)
+        // The break as a whole, bleed days included, forms one band.
+        val band = days.values.filter { it.isInOpenPillBreak }.map { it.date.dayOfMonth }
+        assertEquals((22..28).toList(), band)
     }
 
     @Test

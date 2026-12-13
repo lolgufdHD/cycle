@@ -105,8 +105,11 @@ fun MonthCalendarGrid(
 ) {
     val days = remember(projection) { projection.weeks.flatten() }
     val flowDates = remember(days) { days.filter { it.hasPeriodFlow }.map { it.date }.toSet() }
+    // Days inside one dashed band: the estimate, and on the pill the whole
+    // running break, logged bleed days included, so it reads as one pill.
     val estimatedDates = remember(days) {
-        days.filter { it.isEstimatedPeriodWindow || it.isEstimatedPeriodTarget }.map { it.date }.toSet()
+        days.filter { it.isEstimatedPeriodWindow || it.isEstimatedPeriodTarget || it.isInOpenPillBreak }
+            .map { it.date }.toSet()
     }
 
     Column(
@@ -126,17 +129,17 @@ fun MonthCalendarGrid(
                     if (!day.isCurrentMonth) {
                         Spacer(modifier = Modifier.weight(1f))
                     } else {
-                        val runDates = when {
-                            day.hasPeriodFlow -> flowDates
-                            day.date in estimatedDates -> estimatedDates
-                            else -> emptySet()
-                        }
+                        val runDates = if (day.hasPeriodFlow) flowDates else emptySet()
+                        val inBand = day.date in estimatedDates
                         CalendarDayCell(
                             day = day,
                             isSelected = day.date == selectedDate,
                             onClick = { onSelectDate(day.date) },
                             joinsPrevious = day.date.minusDays(1) in runDates,
                             joinsNext = day.date.plusDays(1) in runDates,
+                            inEstimatedBand = inBand,
+                            bandJoinsPrevious = inBand && day.date.minusDays(1) in estimatedDates,
+                            bandJoinsNext = inBand && day.date.plusDays(1) in estimatedDates,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -182,12 +185,16 @@ fun CalendarDayCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     joinsPrevious: Boolean = false,
-    joinsNext: Boolean = false
+    joinsNext: Boolean = false,
+    inEstimatedBand: Boolean = false,
+    bandJoinsPrevious: Boolean = false,
+    bandJoinsNext: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
     val flowColors = LocalFlowColors.current
     val flowTone = if (day.hasPeriodFlow) flowColors.toneFor(day.bleedingIntensity) else null
     val isEstimated = flowTone == null && (day.isEstimatedPeriodWindow || day.isEstimatedPeriodTarget)
+    val showBand = isEstimated || inEstimatedBand
 
     val cellBorder: BorderStroke? = when {
         day.isToday -> BorderStroke(2.dp, scheme.primary)
@@ -211,6 +218,12 @@ fun CalendarDayCell(
         bottomStartPercent = if (joinsPrevious) 0 else 50,
         topEndPercent = if (joinsNext) 0 else 50,
         bottomEndPercent = if (joinsNext) 0 else 50
+    )
+    val bandShape = RoundedCornerShape(
+        topStartPercent = if (bandJoinsPrevious) 0 else 50,
+        bottomStartPercent = if (bandJoinsPrevious) 0 else 50,
+        topEndPercent = if (bandJoinsNext) 0 else 50,
+        bottomEndPercent = if (bandJoinsNext) 0 else 50
     )
 
     Box(
@@ -267,20 +280,23 @@ fun CalendarDayCell(
                 .fillMaxWidth()
                 .height(26.dp)
                 .then(
-                    when {
-                        flowTone != null -> Modifier.background(flowTone.fill, barShape)
-                        isEstimated -> Modifier.dashedOutline(
-                            shape = barShape,
+                    if (flowTone != null) Modifier.background(flowTone.fill, barShape) else Modifier
+                )
+                .then(
+                    if (showBand) {
+                        Modifier.dashedOutline(
+                            shape = bandShape,
                             color = flowColors.estimated,
-                            fill = if (day.isEstimatedPeriodTarget) {
+                            fill = if (flowTone == null && day.isEstimatedPeriodTarget) {
                                 flowColors.estimated.copy(alpha = 0.22f)
                             } else {
                                 Color.Transparent
                             },
-                            drawStart = !joinsPrevious,
-                            drawEnd = !joinsNext
+                            drawStart = !bandJoinsPrevious,
+                            drawEnd = !bandJoinsNext
                         )
-                        else -> Modifier
+                    } else {
+                        Modifier
                     }
                 ),
             contentAlignment = Alignment.CenterEnd
